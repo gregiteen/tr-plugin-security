@@ -1,0 +1,227 @@
+{
+  "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
+  "id": "security",
+  "name": "Security",
+  "version": "0.1.0",
+  "description": "Standalone security suite for Total Recall: static analysis, file and permission hardening schemes, AES-256-GCM encryption tools, and egress audit controls",
+  "license": "MIT",
+  "branding": {
+    "icon": "🛡️",
+    "color": "#059669",
+    "badge": "Security"
+  },
+  "auth": {
+    "plugin": "auth",
+    "methods": [
+      "passkey",
+      "google-oauth2"
+    ],
+    "session_verification": true
+  },
+  "card_face": {
+    "skin": "winamp-classic",
+    "theme": "vibrant",
+    "headline": "Security & Hardening Suite",
+    "quick_actions": [
+      {
+        "subcommand": "status",
+        "label": "STATUS",
+        "icon": "⚡"
+      },
+      {
+        "subcommand": "audit",
+        "label": "AUDIT",
+        "icon": "🛡️"
+      },
+      {
+        "subcommand": "scan",
+        "label": "SCAN",
+        "icon": "🔍"
+      },
+      {
+        "subcommand": "harden",
+        "label": "HARDEN",
+        "icon": "🔒"
+      },
+      {
+        "subcommand": "plugins",
+        "label": "PLUGINS",
+        "icon": "🧩"
+      },
+      {
+        "subcommand": "secure-all",
+        "label": "SECURE ALL",
+        "icon": "🛡️"
+      },
+      {
+        "subcommand": "encrypt",
+        "label": "ENCRYPT",
+        "icon": "🔑"
+      },
+      {
+        "subcommand": "probe",
+        "label": "200 PROBE",
+        "icon": "🌐"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "VAULT SEC",
+        "value": "AES-256"
+      },
+      {
+        "label": "EGRESS",
+        "value": "GATED"
+      },
+      {
+        "label": "AUDIT",
+        "value": "PASSED"
+      },
+      {
+        "label": "PROBE",
+        "value": "200 OK"
+      }
+    ],
+    "touch_layout": "comfortable",
+    "interactive": true
+  },
+  "ssss_schemas": {
+    "categories": [
+      {
+        "name": "security-audits",
+        "description": "Security audit reports, static analysis findings, and compliance baseline records",
+        "node_type": "memory"
+      },
+      {
+        "name": "security-hardening",
+        "description": "Applied hardening profiles, permission policies, and egress firewall rules",
+        "node_type": "memory"
+      },
+      {
+        "name": "security-events",
+        "description": "SSSS security events, rotation logs, and threat telemetry",
+        "node_type": "memory"
+      }
+    ]
+  },
+  "deploy": {
+    "targets": [
+      "ssss-app",
+      "nextjs",
+      "react",
+      "flask"
+    ],
+    "required_ssss_version": ">=0.9.3",
+    "access_grants": [
+      "auth:session:verify",
+      "ssss:vault:read",
+      "ssss:vault:write",
+      "ssss:events:append"
+    ]
+  },
+  "secrets": [
+    {
+      "key": "SECURITY_MASTER_KEY",
+      "description": "Master encryption key for envelope encryption and credential hardening",
+      "required": true
+    }
+  ],
+  "cli": {
+    "command": "security",
+    "handler": "./cli.mjs",
+    "subcommands": [
+      {
+        "name": "status",
+        "description": "Display active security suite modules and crypto status"
+      },
+      {
+        "name": "audit",
+        "description": "Execute comprehensive file permission, egress policy, and SAST audit"
+      },
+      {
+        "name": "scan",
+        "description": "Run static analysis scanner for code injection and token leaks"
+      },
+      {
+        "name": "harden",
+        "description": "Apply 0600 file permissions and generate Content-Security-Policy"
+      },
+      {
+        "name": "plugins",
+        "description": "Audit and enforce security across all installed user plugins"
+      },
+      {
+        "name": "secure-all",
+        "description": "One-shot system and plugin fleet security hardening"
+      },
+      {
+        "name": "encrypt",
+        "description": "Perform AES-256-GCM authenticated envelope encryption"
+      },
+      {
+        "name": "decrypt",
+        "description": "Decrypt AES-256-GCM envelope payload"
+      },
+      {
+        "name": "probe",
+        "description": "Run HTTP 200 health verification and security headers probe"
+      },
+      {
+        "name": "token",
+        "description": "Manage security master key and credential rotation"
+      }
+    ]
+  },
+  "ui": {
+    "design_tokens": "ui/DESIGN.md",
+    "elements": [
+      {
+        "id": "panel",
+        "kind": "panel",
+        "tag": "security-panel",
+        "module": "ui/panel.js",
+        "description": "Interactive Security Audit, Hardening and Encryption Studio",
+        "events": [
+          "save-token",
+          "run-audit",
+          "run-scan",
+          "apply-harden",
+          "encrypt-data"
+        ],
+        "tokens": [
+          "color-text",
+          "color-surface",
+          "color-border",
+          "spacing-md",
+          "radius-md"
+        ],
+        "optional_tokens": [],
+        "props": {
+          "view": {
+            "type": "object",
+            "description": "Printed by `total-recall security token status --json`: { present, secretKey }"
+          }
+        }
+      },
+      {
+        "id": "card",
+        "kind": "card",
+        "tag": "security-card",
+        "module": "ui/card.js",
+        "description": "Security card face with Winamp chassis and cURL drawer",
+        "events": [
+          "save-token",
+          "probe"
+        ],
+        "tokens": [
+          "color-text",
+          "color-surface",
+          "color-border",
+          "spacing-md",
+          "radius-md"
+        ],
+        "optional_tokens": []
+      }
+    ]
+  }
+}
