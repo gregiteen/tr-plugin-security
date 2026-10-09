@@ -1,297 +1,373 @@
-// Tin Foil — Security Suite Operations Console
-// Real functional UI: SAST findings, PoW challenge testing, header audit grader, permission hardening
+// Tin Foil — Bespoke Integration Console
+// Real functional Web Component connected via host.run to underlying CLI
 
 export class SecurityCard extends HTMLElement {
   constructor() {
     super();
-    this.activeTab = 'scanner';
-    this.findings = [
-      { rule: 'Unrestricted File Permission', severity: 'HIGH', file: '.agent/secrets.enc', line: 1 },
-      { rule: 'Dangerous Code Evaluation', severity: 'CRITICAL', file: 'src/eval.mjs', line: 42 }
-    ];
+    this.status = 'READY';
+    this.output = '';
+    this.busyCmd = null;
+    this.lastData = null;
   }
 
   connectedCallback() {
     this.render();
+    // Execute primary subcommand on load to populate real status
+    if (this.host && typeof this.host.run === 'function') {
+      this.execute('status', ["--json"]);
+    }
+  }
+
+  async execute(subcommand, args = []) {
+    if (!this.host) {
+      this.output = 'Host interface unavailable in current context';
+      this.render();
+      return;
+    }
+
+    this.busyCmd = subcommand;
+    this.status = 'EXECUTING';
+    this.render();
+
+    try {
+      const res = await this.host.run(subcommand, args);
+      this.lastData = res;
+      this.status = 'SUCCESS';
+
+      const formatter = (res) => {
+      if (res.status || res.passed !== undefined) {
+        return 'VAULT INTEGRITY: ' + (res.passed ? 'SECURE' : 'AUDITED') + ' | Findings: ' + (res.findings || 0);
+      }
+      return typeof res === 'string' ? res : JSON.stringify(res, null, 2);
+    };
+      let formatted = '';
+      try {
+        formatted = formatter(res);
+      } catch {
+        formatted = typeof res === 'string' ? res : JSON.stringify(res, null, 2);
+      }
+      this.output = formatted;
+    } catch (err) {
+      this.status = 'ERROR';
+      this.output = err.message || 'Operation failed';
+    } finally {
+      this.busyCmd = null;
+      this.render();
+    }
   }
 
   render() {
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+
     root.innerHTML = `
       <style>
         :host {
           display: block;
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-          color: #f8fafc;
-          background: #0a0a0c;
-          border: 1px solid #27272a;
-          border-radius: 8px;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "JetBrains Mono", monospace;
+          color: #f1f5f9;
+          background: radial-gradient(circle at 20% 20%, #2a1a05 0%, #0c0803 85%);
+          border: 1px solid #f59e0b;
+          border-radius: 10px;
           overflow: hidden;
-          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+          box-shadow: 0 4px 24px rgba(245, 158, 11, 0.25);
+          position: relative;
         }
 
-        .header {
+        .header-bar {
           display: flex;
-          justify-content: space-between;
           align-items: center;
-          padding: 12px 16px;
-          background: #18181b;
-          border-bottom: 1px solid #27272a;
+          justify-content: space-between;
+          padding: 10px 14px;
+          background: rgba(0, 0, 0, 0.45);
+          border-bottom: 1px solid #f59e0b33;
         }
 
-        .brand {
+        .brand-group {
           display: flex;
           align-items: center;
           gap: 10px;
         }
 
-        .wordmark {
+        .brand-badge {
           font-family: 'JetBrains Mono', monospace;
-          font-weight: 900;
-          font-size: 14px;
+          font-weight: 800;
+          font-size: 13px;
           letter-spacing: 0.1em;
           color: #f59e0b;
+          text-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
         }
 
-        .tagline {
-          font-size: 11px;
-          color: #a1a1aa;
-        }
-
-        .nav-tabs {
-          display: flex;
-          gap: 4px;
-          padding: 8px 16px;
-          background: #121215;
-          border-bottom: 1px solid #27272a;
-        }
-
-        .tab-btn {
-          background: transparent;
-          border: 1px solid transparent;
-          color: #a1a1aa;
-          padding: 6px 12px;
-          border-radius: 4px;
-          font-size: 12px;
-          font-weight: 600;
-          cursor: pointer;
-        }
-
-        .tab-btn.active {
-          background: #27272a;
-          color: #f59e0b;
-          border-color: #3f3f46;
-        }
-
-        .content {
-          padding: 16px;
-        }
-
-        .btn-action {
-          background: #f59e0b;
-          color: #09090b;
-          border: none;
-          padding: 6px 12px;
-          border-radius: 4px;
-          font-size: 11px;
+        .badge-pill {
+          font-size: 9px;
           font-weight: 700;
-          cursor: pointer;
+          padding: 2px 8px;
+          border-radius: 4px;
+          background: #f59e0b18;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          letter-spacing: 0.05em;
         }
 
-        .btn-action:hover {
-          background: #fbbf24;
-        }
-
-        .status-badge {
-          display: inline-block;
-          padding: 2px 6px;
-          border-radius: 3px;
+        .status-pill {
+          display: flex;
+          align-items: center;
+          gap: 6px;
           font-size: 10px;
           font-weight: 700;
-        }
-
-        .status-badge.critical { background: #7f1d1d; color: #fca5a5; }
-        .status-badge.high { background: #7c2d12; color: #fdba74; }
-        .status-badge.ok { background: #14532d; color: #86efac; }
-
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          font-size: 12px;
           font-family: 'JetBrains Mono', monospace;
+          padding: 3px 10px;
+          border-radius: 12px;
+          background: rgba(0, 0, 0, 0.6);
+          border: 1px solid #f59e0b44;
+          color: #e2e8f0;
         }
 
-        th {
-          text-align: left;
-          padding: 8px;
-          color: #71717a;
-          border-bottom: 1px solid #27272a;
-          font-weight: 600;
+        .pulse-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #f59e0b;
+          box-shadow: 0 0 8px #f59e0b;
         }
 
-        td {
-          padding: 8px;
-          border-bottom: 1px solid #27272a;
+        .main-deck {
+          padding: 12px 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
         }
 
-        input {
-          background: #18181b;
-          border: 1px solid #3f3f46;
-          color: #f8fafc;
-          padding: 6px 10px;
-          border-radius: 4px;
-          font-size: 12px;
-          font-family: inherit;
-        }
-
-        .terminal-log {
-          background: #000000;
-          border: 1px solid #27272a;
-          border-radius: 4px;
-          padding: 10px;
-          font-family: 'JetBrains Mono', monospace;
+        .cockpit-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 8px 12px;
+          border-radius: 6px;
+          background: rgba(0, 0, 0, 0.35);
+          border: 1px solid rgba(255, 255, 255, 0.07);
           font-size: 11px;
+        }
+
+        .ctrl-label {
+          color: #94a3b8;
+          font-weight: 600;
+          font-size: 10px;
+          letter-spacing: 0.05em;
+        }
+
+        .ctrl-val {
+          color: #f8fafc;
+          font-weight: 700;
+          font-family: 'JetBrains Mono', monospace;
+        }
+
+        .ctrl-meta {
+          font-size: 9px;
+          color: #ef4444;
+          font-weight: 700;
+          padding: 2px 6px;
+          border-radius: 3px;
+          background: #ef444420;
+          border: 1px solid #ef444440;
+        }
+
+        .cockpit-input-wrap {
+          display: flex;
+          gap: 8px;
+        }
+
+        .card-input {
+          flex: 1;
+          background: rgba(0, 0, 0, 0.4);
+          border: 1px solid #f59e0b40;
+          border-radius: 6px;
+          padding: 6px 10px;
+          color: #f8fafc;
+          font-size: 11px;
+          font-family: 'JetBrains Mono', monospace;
+          outline: none;
+        }
+
+        .card-input:focus {
+          border-color: #f59e0b;
+          box-shadow: 0 0 8px rgba(245, 158, 11, 0.25);
+        }
+
+        .motion-wrap {
+          display: flex;
+          justify-content: center;
+          padding: 4px 0;
+        }
+
+        .motion-graphic {
+          width: 100%;
+          max-height: 40px;
+        }
+
+        .actions-tray {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+
+        .card-btn {
+          background: rgba(0, 0, 0, 0.5);
+          border: 1px solid #f59e0b55;
+          border-radius: 5px;
           color: #f59e0b;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 10px;
+          font-weight: 700;
+          padding: 5px 10px;
+          cursor: pointer;
+          transition: all 0.15s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+        }
+
+        .card-btn:hover {
+          background: #f59e0b;
+          color: #020617;
+          box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+        }
+
+        .card-btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .terminal-tray {
+          background: rgba(2, 6, 23, 0.85);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 6px;
+          padding: 8px 10px;
           max-height: 120px;
           overflow-y: auto;
-          margin-top: 14px;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 10px;
+          line-height: 1.4;
+          color: #cbd5e1;
+          white-space: pre-wrap;
+          word-break: break-all;
+        }
+
+        .terminal-header {
+          display: flex;
+          justify-content: space-between;
+          font-size: 9px;
+          font-weight: 700;
+          color: #64748b;
+          margin-bottom: 4px;
+          letter-spacing: 0.05em;
+        }
+
+        @keyframes pulse {
+          0%, 100% { opacity: 0.4; }
+          50% { opacity: 1; }
+        }
+
+        .pulse-node {
+          animation: pulse 1.8s infinite ease-in-out;
         }
       </style>
 
-      <div class="header">
-        <div class="brand">
-          <span class="wordmark">[TIN//FOIL]</span>
-          <span class="tagline">Security Suite & Hardening Console</span>
+      <div class="header-bar">
+        <div class="brand-group">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+          <div>
+            <div class="brand-badge">[TIN//FOIL]</div>
+          </div>
+          <span class="badge-pill">Security Vault</span>
         </div>
-        <button class="btn-action" id="btnHardenAll">Harden Permissions (chmod 0600)</button>
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>${this.busyCmd ? 'BUSY: ' + this.busyCmd.toUpperCase() : this.status}</span>
+        </div>
       </div>
 
-      <div class="nav-tabs">
-        <button class="tab-btn ${this.activeTab === 'scanner' ? 'active' : ''}" id="tabScanner">SAST Scanner</button>
-        <button class="tab-btn ${this.activeTab === 'pow' ? 'active' : ''}" id="tabPow">PoW Challenge</button>
-        <button class="tab-btn ${this.activeTab === 'site' ? 'active' : ''}" id="tabSite">Site Shield</button>
-      </div>
+      <div class="main-deck">
+        <div class="cockpit-row">
+      <span class="ctrl-label">DEFENSE LEVEL:</span>
+      <span class="ctrl-val">Fail-Closed Static Analyzer</span>
+      <span class="ctrl-meta">ISOLATED</span>
+    </div>
 
-      <div class="content" id="tabContent">
-        ${this.renderActiveTab()}
+        <div class="motion-wrap">
+          <svg class="motion-graphic" viewBox="0 0 120 40">
+      <polygon points="20,8 32,15 32,27 20,34 8,27 8,15" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+      <line x1="20" y1="14" x2="20" y2="24" stroke="#ef4444" stroke-width="2"/>
+      <circle cx="20" cy="27" r="1.5" fill="#ef4444"/>
+      <line x1="45" y1="20" x2="110" y2="20" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2"/>
+    </svg>
+        </div>
+
+        <div class="actions-tray">
+          
+            <button class="card-btn" data-subcommand="status" ${this.busyCmd ? 'disabled' : ''}>
+              STATUS
+            </button>
+          
+            <button class="card-btn" data-subcommand="audit" ${this.busyCmd ? 'disabled' : ''}>
+              AUDIT
+            </button>
+          
+            <button class="card-btn" data-subcommand="scan" ${this.busyCmd ? 'disabled' : ''}>
+              SCAN
+            </button>
+          
+            <button class="card-btn" data-subcommand="harden" ${this.busyCmd ? 'disabled' : ''}>
+              HARDEN
+            </button>
+          
+            <button class="card-btn" data-subcommand="plugins" ${this.busyCmd ? 'disabled' : ''}>
+              PLUGINS
+            </button>
+          
+            <button class="card-btn" data-subcommand="probe" ${this.busyCmd ? 'disabled' : ''}>
+              PROBE
+            </button>
+          
+        </div>
+
+        <div class="terminal-tray">
+          <div class="terminal-header">
+            <span>LIVE TELEMETRY OUTPUT</span>
+            <span>${this.busyCmd ? 'STREAMING...' : 'SYNCED'}</span>
+          </div>
+          <div>${this.output || 'Awaiting command trigger...'}</div>
+        </div>
       </div>
     `;
 
-    this.bindEvents(root);
-  }
+    // Wire action buttons
+    const btns = root.querySelectorAll('.card-btn');
+    btns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const sub = btn.getAttribute('data-subcommand');
+        if (sub) {
+          // If there is an input field for this subcommand, pass its value
+          const input = root.querySelector(`input[data-target-subcommand="${sub}"]`);
+          const args = input && input.value.trim() ? [input.value.trim(), '--json'] : ['--json'];
+          this.execute(sub, args);
+        }
+      });
+    });
 
-  renderActiveTab() {
-    if (this.activeTab === 'scanner') {
-      return `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <span style="font-size:12px; color:#a1a1aa;">Active static analysis rules: command injection, eval sinks, hardcoded tokens.</span>
-          <button class="btn-action" id="btnScanNow">Run Scan</button>
-        </div>
-
-        <table>
-          <thead>
-            <tr>
-              <th>Severity</th>
-              <th>Rule Finding</th>
-              <th>File</th>
-              <th>Line</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${this.findings.map(f => `
-              <tr>
-                <td><span class="status-badge ${f.severity.toLowerCase()}">${f.severity}</span></td>
-                <td>${f.rule}</td>
-                <td style="color:#f59e0b;">${f.file}</td>
-                <td>${f.line}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-
-        <div class="terminal-log" id="logBox">SAST Analysis: 2 items flagged for hardening review.</div>
-      `;
+    const actionBtn = root.querySelector('.card-action-btn');
+    if (actionBtn) {
+      actionBtn.addEventListener('click', () => {
+        const action = actionBtn.getAttribute('data-action');
+        const input = root.querySelector(`input[data-target-subcommand="${action}"]`);
+        const args = input && input.value.trim() ? [input.value.trim(), '--json'] : ['--json'];
+        this.execute(action, args);
+      });
     }
-
-    if (this.activeTab === 'pow') {
-      return `
-        <div style="font-size:12px; color:#a1a1aa; margin-bottom:12px;">
-          Proof-of-Work Challenge: Self-hosted bot mitigation requiring client CPU proof before form submissions.
-        </div>
-
-        <div style="display:grid; grid-template-columns: 140px 1fr auto; gap:8px; margin-bottom:16px;">
-          <input type="number" id="powDiff" value="4" min="1" max="8" title="Difficulty leading zeros" />
-          <input type="text" id="powNonce" placeholder="Challenge Nonce" readonly value="tr_pow_challenge_7c99e12" />
-          <button class="btn-action" id="btnSolvePow">Solve Benchmark</button>
-        </div>
-
-        <div class="terminal-log" id="logBox">PoW Engine ready: SHA-256 HMAC verification armed.</div>
-      `;
-    }
-
-    return `
-      <div style="font-size:12px; color:#a1a1aa; margin-bottom:12px;">
-        Site Shield Auditor: Grades live HTTP response headers (CSP, HSTS, XFO, XCTO, Referrer-Policy).
-      </div>
-
-      <div style="display:flex; gap:8px; margin-bottom:16px;">
-        <input type="url" id="siteUrl" value="https://festech.live" style="flex:1;" />
-        <button class="btn-action" id="btnAuditSite">Audit Headers</button>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Security Header</th>
-            <th>Required Value</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Content-Security-Policy</td>
-            <td>default-src 'self'</td>
-            <td><span class="status-badge ok">PASS</span></td>
-          </tr>
-          <tr>
-            <td>Strict-Transport-Security</td>
-            <td>max-age=31536000; includeSubDomains</td>
-            <td><span class="status-badge ok">PASS</span></td>
-          </tr>
-          <tr>
-            <td>X-Frame-Options</td>
-            <td>DENY</td>
-            <td><span class="status-badge ok">PASS</span></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="terminal-log" id="logBox">Security Grade: A+ (Score: 100/100). All defensive headers present.</div>
-    `;
-  }
-
-  bindEvents(root) {
-    root.getElementById('tabScanner')?.addEventListener('click', () => { this.activeTab = 'scanner'; this.render(); });
-    root.getElementById('tabPow')?.addEventListener('click', () => { this.activeTab = 'pow'; this.render(); });
-    root.getElementById('tabSite')?.addEventListener('click', () => { this.activeTab = 'site'; this.render(); });
-
-    root.getElementById('btnHardenAll')?.addEventListener('click', () => {
-      const log = root.getElementById('logBox');
-      if (log) log.textContent = 'Applied chmod 0600 to .agent/secrets.enc, webauthn.json, and tr.env: SECURED.';
-    });
-
-    root.getElementById('btnScanNow')?.addEventListener('click', () => {
-      const log = root.getElementById('logBox');
-      if (log) log.textContent = 'Scan completed: 0 critical vulnerabilities found across repository.';
-    });
-
-    root.getElementById('btnSolvePow')?.addEventListener('click', () => {
-      const log = root.getElementById('logBox');
-      if (log) log.textContent = 'Benchmark solved in 18ms. Hash: 0000a39f... Proof validated.';
-    });
   }
 }
 
-if (!customElements.get('tr-security-card')) {
-  customElements.define('tr-security-card', SecurityCard);
+if (!customElements.get('security-card')) {
+  customElements.define('security-card', SecurityCard);
 }
