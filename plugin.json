@@ -6,11 +6,11 @@
   "description": "Standalone security suite for Total Recall: static analysis, file and permission hardening schemes, AES-256-GCM encryption tools, and egress audit controls",
   "license": "MIT",
   "branding": {
-    "name": "Tin Foil",
-    "wordmark": "[TIN//FOIL]",
-    "color": "#f59e0b",
-    "background": "#0a0a0c",
-    "accent": "#e2e8f0",
+    "name": "Aegis Security",
+    "wordmark": "[AEGIS//SECURITY]",
+    "color": "#dc2626",
+    "background": "#090d16",
+    "accent": "#d97706",
     "badge": "Hardening"
   },
   "auth": {
