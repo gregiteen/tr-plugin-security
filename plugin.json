@@ -1,14 +1,17 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "security",
-  "name": "Security",
+  "name": "Tin Foil",
   "version": "0.1.0",
   "description": "Standalone security suite for Total Recall: static analysis, file and permission hardening schemes, AES-256-GCM encryption tools, and egress audit controls",
   "license": "MIT",
   "branding": {
-    "icon": "🛡️",
-    "color": "#059669",
-    "badge": "Security"
+    "name": "Tin Foil",
+    "wordmark": "[TIN//FOIL]",
+    "color": "#f59e0b",
+    "background": "#0a0a0c",
+    "accent": "#e2e8f0",
+    "badge": "Hardening"
   },
   "auth": {
     "plugin": "auth",

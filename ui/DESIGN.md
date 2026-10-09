@@ -1,14 +1,18 @@
----
-colors:
-  text: "#20242a"
-  surface: "#ffffff"
-  border: "#dce2e8"
-spacing:
-  md: 12px
-rounded:
-  md: 8px
----
+# DESIGN.md — Tin Foil
 
-# Design tokens
+```yaml
+tokens:
+  brand-name: "Tin Foil"
+  wordmark: "[TIN//FOIL]"
+  color-primary: "#f59e0b"
+  color-background: "#0a0a0c"
+  color-accent: "#e2e8f0"
+  badge: "Hardening"
+  font-mono: "'JetBrains Mono', 'Fira Code', monospace"
+  border-radius: "8px"
+```
 
-Replace these defaults with the host design tokens.
+## Brand & Typographic Wordmark
+- **Name**: Tin Foil
+- **Wordmark Logo**: `[TIN//FOIL]` (custom typographic badge, no generic icons)
+- **Palette**: Primary `#f59e0b`, Surface `#0a0a0c`, Accent `#e2e8f0`.
