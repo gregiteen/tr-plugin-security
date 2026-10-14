@@ -1,4 +1,4 @@
-# Aegis Security
+# Security Assessments
 
 Security plugin for Total Recall. Audit machines and mesh fleets, review network exposure, repair local SSH permissions, audit installed plugins and inspect websites.
 

@@ -1,17 +1,15 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "security",
-  "name": "Tin Foil",
-  "version": "0.1.0",
-  "description": "Standalone security suite for Total Recall: static analysis, file and permission hardening schemes, AES-256-GCM encryption tools, and egress audit controls",
+  "name": "Security Assessments",
+  "version": "0.3.0",
+  "description": "Machine and device security assessments for macOS, Linux, Windows, Android, Chromebook, iPhone and iPad, with explicit measured and manual coverage.",
   "license": "MIT",
   "branding": {
-    "name": "Aegis Security",
-    "wordmark": "[AEGIS//SECURITY]",
-    "color": "#dc2626",
-    "background": "#090d16",
-    "accent": "#d97706",
-    "badge": "Hardening"
+    "name": "Security Assessments",
+    "color": "#f43f5e",
+    "badge": "Security Enclave",
+    "font": "chivo-mono"
   },
   "auth": {
     "plugin": "auth",
@@ -27,62 +25,20 @@
     "headline": "Security & Hardening Suite",
     "quick_actions": [
       {
-        "subcommand": "status",
-        "label": "STATUS",
-        "icon": "⚡"
+        "subcommand": "machine",
+        "label": "THIS MACHINE"
       },
       {
-        "subcommand": "audit",
-        "label": "AUDIT",
-        "icon": "🛡️"
-      },
-      {
-        "subcommand": "scan",
-        "label": "SCAN",
-        "icon": "🔍"
-      },
-      {
-        "subcommand": "harden",
-        "label": "HARDEN",
-        "icon": "🔒"
+        "subcommand": "fleet",
+        "label": "MESH FLEET"
       },
       {
         "subcommand": "plugins",
-        "label": "PLUGINS",
-        "icon": "🧩"
+        "label": "PLUGINS"
       },
       {
-        "subcommand": "secure-all",
-        "label": "SECURE ALL",
-        "icon": "🛡️"
-      },
-      {
-        "subcommand": "encrypt",
-        "label": "ENCRYPT",
-        "icon": "🔑"
-      },
-      {
-        "subcommand": "probe",
-        "label": "200 PROBE",
-        "icon": "🌐"
-      }
-    ],
-    "metrics": [
-      {
-        "label": "VAULT SEC",
-        "value": "AES-256"
-      },
-      {
-        "label": "EGRESS",
-        "value": "GATED"
-      },
-      {
-        "label": "AUDIT",
-        "value": "PASSED"
-      },
-      {
-        "label": "PROBE",
-        "value": "200 OK"
+        "subcommand": "harden",
+        "label": "HARDENING PLAN"
       }
     ],
     "touch_layout": "comfortable",
@@ -126,7 +82,12 @@
     {
       "key": "SECURITY_MASTER_KEY",
       "description": "Master encryption key for envelope encryption and credential hardening",
-      "required": true
+      "required": false
+    },
+    {
+      "key": "CHALLENGE_SECRET_KEY",
+      "required": false,
+      "description": "Provider challenge verification credential; managed exclusively by auth"
     }
   ],
   "cli": {
@@ -134,44 +95,112 @@
     "handler": "./cli.mjs",
     "subcommands": [
       {
+        "name": "platforms",
+        "description": "List native collectors and guided device review coverage",
+        "effect": "read"
+      },
+      {
+        "name": "device",
+        "description": "Guided review: --platform ios|ipados|android|chromeos|chromeos-flex|windows --device label [--stdin|--answers-json JSON]; never automatically verified",
+        "effect": "write"
+      },
+      {
+        "name": "android",
+        "description": "Limited device-property reads: --serial existing-authorized-adb-serial; never enables debugging",
+        "timeout_ms": 60000,
+        "effect": "read"
+      },
+      {
+        "name": "machine",
+        "description": "Inspect local firewall, disk protection, effective SSH policy and listeners; --apply-permissions verifies local SSH permission repair",
+        "timeout_ms": 120000,
+        "effect": "write"
+      },
+      {
+        "name": "network",
+        "description": "Inspect local network listeners and host security posture",
+        "timeout_ms": 120000,
+        "effect": "read"
+      },
+      {
+        "name": "fleet",
+        "description": "Audit discovered mesh machines; optional --target hostname",
+        "timeout_ms": 600000,
+        "effect": "read"
+      },
+      {
         "name": "status",
-        "description": "Display active security suite modules and crypto status"
+        "description": "Display active security suite modules and crypto status",
+        "effect": "read"
       },
       {
         "name": "audit",
-        "description": "Execute comprehensive file permission, egress policy, and SAST audit"
+        "description": "Execute comprehensive file permission, egress policy, and SAST audit",
+        "timeout_ms": 120000,
+        "effect": "read"
       },
       {
         "name": "scan",
-        "description": "Run static analysis scanner for code injection and token leaks"
+        "description": "Run static analysis scanner for code injection and token leaks",
+        "effect": "read"
       },
       {
         "name": "harden",
-        "description": "Apply 0600 file permissions and generate Content-Security-Policy"
+        "description": "Prepare observed hardening plan; --apply-permissions repairs recognized local SSH metadata",
+        "timeout_ms": 120000,
+        "effect": "write"
       },
       {
         "name": "plugins",
-        "description": "Audit and enforce security across all installed user plugins"
+        "description": "Audit installed plugin source and auth declarations; manifests are never auto-rewritten",
+        "timeout_ms": 120000,
+        "effect": "read"
       },
       {
         "name": "secure-all",
-        "description": "One-shot system and plugin fleet security hardening"
+        "description": "Audit entire discovered mesh fleet with explicit coverage and remediation; no blanket secured claims",
+        "timeout_ms": 600000,
+        "effect": "write"
       },
       {
         "name": "encrypt",
-        "description": "Perform AES-256-GCM authenticated envelope encryption"
+        "description": "Perform AES-256-GCM authenticated envelope encryption",
+        "effect": "write"
       },
       {
         "name": "decrypt",
-        "description": "Decrypt AES-256-GCM envelope payload"
+        "description": "Decrypt AES-256-GCM envelope payload",
+        "effect": "read"
       },
       {
         "name": "probe",
-        "description": "Run HTTP 200 health verification and security headers probe"
+        "description": "Real HTTPS response and security-header presence check; requires --url",
+        "effect": "read"
       },
       {
         "name": "token",
-        "description": "Manage security master key and credential rotation"
+        "description": "Inspect or save the auth-managed security master key through stdin",
+        "effect": "write"
+      },
+      {
+        "name": "challenge",
+        "description": "Create, solve or verify authenticated proof-of-work challenges",
+        "effect": "write"
+      },
+      {
+        "name": "bot-mitigate",
+        "description": "Evaluate submission risk with optional provider challenge verification",
+        "effect": "read"
+      },
+      {
+        "name": "site-audit",
+        "description": "Review actual website security headers on an authorized HTTPS target",
+        "effect": "read"
+      },
+      {
+        "name": "site-shield",
+        "description": "Generate application middleware for review; does not claim installation",
+        "effect": "write"
       }
     ]
   },
@@ -183,14 +212,8 @@
         "kind": "panel",
         "tag": "security-panel",
         "module": "ui/panel.js",
-        "description": "Interactive Security Audit, Hardening and Encryption Studio",
-        "events": [
-          "save-token",
-          "run-audit",
-          "run-scan",
-          "apply-harden",
-          "encrypt-data"
-        ],
+        "description": "Machine, network and mesh security audit console",
+        "events": [],
         "tokens": [
           "color-text",
           "color-surface",
@@ -209,22 +232,30 @@
       {
         "id": "card",
         "kind": "card",
-        "tag": "security-card",
+        "tag": "tr-security-card",
         "module": "ui/card.js",
-        "description": "Security card face with Winamp chassis and cURL drawer",
-        "events": [
-          "save-token",
-          "probe"
-        ],
-        "tokens": [
-          "color-text",
-          "color-surface",
-          "color-border",
-          "spacing-md",
-          "radius-md"
-        ],
-        "optional_tokens": []
+        "description": "Fortress Card Face"
       }
     ]
+  },
+  "skills": [
+    {
+      "path": "skills/security/SKILL.md",
+      "id": "security"
+    }
+  ],
+  "runtime": {
+    "modules": {
+      "machines": "src/machines.mjs",
+      "scanner": "src/scanner.mjs",
+      "website": "cli.mjs",
+      "devices": "src/devices.mjs",
+      "windows": "src/windows.mjs",
+      "android": "src/android.mjs"
+    }
+  },
+  "status": {
+    "command": "status",
+    "refresh_seconds": 60
   }
 }

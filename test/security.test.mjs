@@ -1,97 +1,89 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { run, encryptText, decryptText, scanPath, auditPlugins } from '../cli.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { run, encryptText, decryptText, auditPlugins, createPowChallenge, verifyPowChallenge, solvePowChallenge, generateCsrfToken, verifyCsrfToken } from '../cli.mjs';
 
-test('security CLI status returns active tools and crypto cipher', async () => {
-  const origLog = console.log;
-  let logged = '';
-  console.log = (msg) => { logged += msg + '\n'; };
-
+async function capture(args) {
+  const original = console.log; const exit = process.exitCode; let output = '';
+  console.log = message => { output += message + '\n'; };
+  process.exitCode = 0;
+  try { await run(['node', 'total-recall', 'security', ...args, '--json']); return { report: JSON.parse(output), exit: process.exitCode }; }
+  finally { console.log = original; process.exitCode = exit; }
+}
+test('status lists machine and fleet functionality without credential or health claims', async () => {
+  const { report } = await capture(['status']);
+  assert.ok(report.active_suite.includes('machine'));
+  assert.ok(report.active_suite.includes('fleet'));
+  assert.equal(report.master_key_state, 'not-checked; use token status');
+});
+test('authenticated encryption rejects tampering and wrong passphrases', () => {
+  const encrypted = encryptText('fixture-only-payload', 'fixture-only-key-material-123456789');
+  assert.equal(decryptText(encrypted.encoded, 'fixture-only-key-material-123456789'), 'fixture-only-payload');
+  assert.throws(() => decryptText(encrypted.encoded, 'wrong-key'));
+  assert.throws(() => decryptText(encrypted.encoded.slice(0, -2) + '00', 'fixture-only-key-material-123456789'));
+});
+test('probe requires an actual target and cannot fabricate HTTP 200', async () => {
+  const { report, exit } = await capture(['probe']);
+  assert.equal(exit, 1); assert.equal(report.status, 'failed'); assert.equal(report.ok, undefined);
+});
+test('probe checks actual HTTPS response and missing headers', async () => {
+  const original = globalThis.fetch; let observed;
+  globalThis.fetch = async (url, options) => { observed = { url, options }; return new Response(null, { status: 403, headers: { 'x-content-type-options': 'nosniff' } }); };
   try {
-    await run(['node', 'total-recall', 'security', 'status', '--json']);
-    const parsed = JSON.parse(logged);
-    assert.equal(parsed.plugin, 'security');
-    assert.ok(parsed.active_suite.includes('audit'));
-    assert.ok(parsed.active_suite.includes('scan'));
-    assert.ok(parsed.active_suite.includes('harden'));
-    assert.ok(parsed.active_suite.includes('plugins'));
-    assert.ok(parsed.active_suite.includes('secure-all'));
-    assert.ok(parsed.active_suite.includes('encrypt'));
-    assert.ok(parsed.active_suite.includes('decrypt'));
-  } finally {
-    console.log = origLog;
-  }
+    const { report, exit } = await capture(['probe', '--url', 'https://example.test']);
+    assert.equal(report.status, 403); assert.equal(report.ok, false); assert.equal(exit, 1);
+    assert.equal(report.security_headers['content-security-policy'], false);
+    assert.equal(observed.options.redirect, 'error');
+  } finally { globalThis.fetch = original; }
 });
-
-test('AES-256-GCM envelope encryption and decryption roundtrip', () => {
-  const secretData = 'classified-total-recall-token-12345';
-  const passphrase = 'test-suite-secure-passphrase-987';
-
-  const encrypted = encryptText(secretData, passphrase);
-  assert.equal(encrypted.cipher, 'aes-256-gcm');
-  assert.ok(encrypted.salt);
-  assert.ok(encrypted.iv);
-  assert.ok(encrypted.tag);
-  assert.ok(encrypted.encoded.startsWith('trsec:v1:'));
-
-  const decrypted = decryptText(encrypted.encoded, passphrase);
-  assert.equal(decrypted, secretData);
+test('plugin audit inspects explicit installed fixture and refuses manifest pseudo hardening', async t => {
+  const cwd = process.cwd(); const home = process.env.HOME;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'security-plugin-fixture-'));
+  t.after(() => { process.chdir(cwd); if (home === undefined) delete process.env.HOME; else process.env.HOME = home; fs.rmSync(root, { recursive: true, force: true }); });
+  const plugin = path.join(root, '.agent/skills/total-recall/plugins/example'); fs.mkdirSync(plugin, { recursive: true });
+  fs.writeFileSync(path.join(plugin, 'plugin.json'), JSON.stringify({ id: 'example', deploy: { access_grants: [] } }));
+  process.chdir(root); process.env.HOME = root;
+  assert.equal(auditPlugins()[0].status, 'vulnerable');
+  assert.throws(() => auditPlugins({ harden: true }));
+  const { report, exit } = await capture(['plugins']);
+  assert.equal(report.status, 'at-risk'); assert.equal(exit, 1);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(plugin, 'plugin.json'))).auth, undefined);
 });
-
-test('static analysis scanner identifies unsafe eval and injection patterns', () => {
-  const findings = scanPath('./test');
-  assert.ok(Array.isArray(findings));
+test('missing scan target and unsafe credential argv fail closed', async () => {
+  assert.equal((await capture(['scan', '/does-not-exist/security-fixture'])).exit, 1);
+  assert.equal((await capture(['encrypt', '--passphrase', 'example-only'])).exit, 1);
+  assert.equal((await capture(['secure-all', '--apply'])).exit, 1);
 });
-
-test('user plugins security auditing discovers and inspects installed plugins', () => {
-  const plugins = auditPlugins({ harden: false });
-  assert.ok(Array.isArray(plugins));
-  assert.ok(plugins.length > 0);
-  assert.ok(plugins.some((p) => p.plugin === 'auth' || p.plugin === 'maps' || p.plugin === 'security'));
+test('ambient master key cannot bypass an unavailable auth plugin', async t => {
+  const previousKey = process.env.SECURITY_MASTER_KEY;
+  const previousRoot = process.env.TR_PACKAGE_ROOT;
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.SECURITY_MASTER_KEY; else process.env.SECURITY_MASTER_KEY = previousKey;
+    if (previousRoot === undefined) delete process.env.TR_PACKAGE_ROOT; else process.env.TR_PACKAGE_ROOT = previousRoot;
+  });
+  process.env.SECURITY_MASTER_KEY = 'EXAMPLE_AMBIENT_CANARY_123456789012345';
+  process.env.TR_PACKAGE_ROOT = '/nonexistent/security-test-owner';
+  const { report, exit } = await capture(['token', 'status']);
+  assert.equal(exit, 1);
+  assert.equal(report.status, 'failed');
+  assert.ok(!JSON.stringify(report).includes('EXAMPLE_AMBIENT_CANARY'));
 });
-
-test('security probe reports HTTP 200 health check and security headers', async () => {
-  const origLog = console.log;
-  let logged = '';
-  console.log = (msg) => { logged += msg + '\n'; };
-
-  try {
-    await run(['node', 'total-recall', 'security', 'probe', '--json']);
-    const parsed = JSON.parse(logged);
-    assert.equal(parsed.status, 200);
-    assert.equal(parsed.ok, true);
-    assert.ok(parsed.security_headers);
-  } finally {
-    console.log = origLog;
-  }
-});
-
-test('security harden executes system hardening schemes', async () => {
-  const origLog = console.log;
-  let logged = '';
-  console.log = (msg) => { logged += msg + '\n'; };
-
-  try {
-    await run(['node', 'total-recall', 'security', 'harden', '--json']);
-    const parsed = JSON.parse(logged);
-    assert.equal(parsed.hardening, 'complete');
-    assert.ok(parsed.applied_count >= 1);
-  } finally {
-    console.log = origLog;
-  }
-});
-
-test('security plugins audit reports security posture', async () => {
-  const origLog = console.log;
-  let logged = '';
-  console.log = (msg) => { logged += msg + '\n'; };
-
-  try {
-    await run(['node', 'total-recall', 'security', 'plugins', '--json']);
-    const parsed = JSON.parse(logged);
-    assert.ok(parsed.total_plugins > 0);
-    assert.ok(Array.isArray(parsed.plugins));
-  } finally {
-    console.log = origLog;
-  }
+test('signing uses auth owner, binds CSRF to a session and rejects tampered challenges', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'security-auth-contract-'));
+  const previous = process.env.TR_PACKAGE_ROOT;
+  t.after(() => { if (previous === undefined) delete process.env.TR_PACKAGE_ROOT; else process.env.TR_PACKAGE_ROOT = previous; fs.rmSync(root, { recursive: true, force: true }); });
+  fs.mkdirSync(path.join(root, 'src/core'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/core/plugin-runtime.mjs'), `export async function loadPluginModule(id, name) { if (id !== 'auth' || name !== 'secrets-store') throw new Error('wrong owner'); return { defaultBrainDir: () => 'fixture-brain', getSecret: async () => ({ found: true, value: 'fixture-only-signing-key-123456789012345678' }) }; }`);
+  process.env.TR_PACKAGE_ROOT = root;
+  const puzzle = await createPowChallenge(1);
+  const solution = solvePowChallenge(puzzle.salt, puzzle.difficulty);
+  assert.equal((await verifyPowChallenge(puzzle.salt, 1, puzzle.expires, puzzle.signature, solution.nonce)).valid, true);
+  assert.equal((await verifyPowChallenge(puzzle.salt, 1, puzzle.expires, '0'.repeat(64), solution.nonce)).valid, false);
+  await assert.rejects(createPowChallenge(100));
+  const token = await generateCsrfToken('session-one');
+  assert.equal(await verifyCsrfToken(token, 'session-one'), true);
+  assert.equal(await verifyCsrfToken(token, 'session-two'), false);
+  assert.equal(await verifyCsrfToken(token, ''), false);
 });

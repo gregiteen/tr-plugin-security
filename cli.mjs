@@ -9,26 +9,37 @@
  * - Plugin Fleet Hardening & File Permissions (0600)
  * - Static Analysis (SAST) & AES-256-GCM Envelope Encryption
  */
-import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
+import { auditMachine, auditFleet, hardenSshPermissions, loadOwner, runCheck } from "./src/machines.mjs";
+import { assessDevice, platformInventory } from './src/devices.mjs';
+import { auditAndroid } from './src/android.mjs';
+import { scanSource } from "./src/scanner.mjs";
 
 const TOKEN_KEY = "SECURITY_MASTER_KEY";
 const CHALLENGE_KEY = "CHALLENGE_SECRET_KEY";
-const TR = process.env.TOTAL_RECALL_BIN || "total-recall";
 
-function resolveSecret(key) {
-  if (process.env[key]) return process.env[key].trim();
-  const run = spawnSync(TR, ["secret", "get", key], { encoding: "utf8" });
-  if (run.status !== 0) return "";
-  const lines = String(run.stdout || "").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("{"));
-  return lines.length ? lines[lines.length - 1] : "";
+async function resolveSecret(key) {
+  const owner = await loadOwner('auth', 'secrets-store');
+  const result = await owner.getSecret(process.env.TR_SECRETS_BRAIN || owner.defaultBrainDir(), key, { actor: 'security-plugin', action: 'use' });
+  return result.found ? result.value : null;
+}
+async function requiredSecret(key) {
+  const value = await resolveSecret(key);
+  if (typeof value !== 'string' || Buffer.byteLength(value) < 32) throw new Error(`${key} requires at least 32 bytes in the auth plugin`);
+  return value;
+}
+function equalSignature(left, right) {
+  if (typeof left !== 'string' || !/^[a-f0-9]{64}$/.test(left)) return false;
+  return crypto.timingSafeEqual(Buffer.from(left, 'hex'), Buffer.from(right, 'hex'));
 }
 
-async function readStdin() {
+async function readStdin(limit = 1048576) {
   const chunks = [];
-  for await (const chunk of process.stdin) chunks.push(chunk);
+  let bytes = 0;
+  for await (const chunk of process.stdin) { bytes += chunk.length; if (bytes > limit) throw new Error('Input exceeds limit'); chunks.push(chunk); }
   return Buffer.concat(chunks).toString("utf8").trim();
 }
 
@@ -87,13 +98,14 @@ function decryptText(payload, passphrase) {
 // 2. PROOF-OF-WORK (PoW) CHALLENGE & CAPTCHA ENGINE
 // ─────────────────────────────────────────────────────────────────────────────
 
-const HMAC_SECRET = resolveSecret(CHALLENGE_KEY) || resolveSecret(TOKEN_KEY) || "tr-challenge-internal-secret-entropy";
 
-function createPowChallenge(difficulty = 3) {
+
+async function createPowChallenge(difficulty = 3) {
+  if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 6) throw new Error("Difficulty must be an integer between 1 and 6");
   const salt = crypto.randomBytes(12).toString("hex");
   const expires = Date.now() + 5 * 60 * 1000; // 5 min TTL
   const payload = `${salt}:${difficulty}:${expires}`;
-  const signature = crypto.createHmac("sha256", HMAC_SECRET).update(payload).digest("hex");
+  const signature = crypto.createHmac("sha256", await requiredSecret(TOKEN_KEY)).update(payload).digest("hex");
   return {
     algorithm: "SHA-256",
     difficulty,
@@ -104,13 +116,14 @@ function createPowChallenge(difficulty = 3) {
   };
 }
 
-function verifyPowChallenge(salt, difficulty, expires, signature, nonce) {
+async function verifyPowChallenge(salt, difficulty, expires, signature, nonce) {
+  if (!Number.isInteger(Number(difficulty)) || Number(difficulty) < 1 || Number(difficulty) > 6 || !Number.isFinite(Number(expires)) || Number(expires) > Date.now() + 300000) return { valid: false, error: "Invalid challenge parameters" };
   if (Date.now() > Number(expires)) {
     return { valid: false, error: "Challenge expired" };
   }
   const payload = `${salt}:${difficulty}:${expires}`;
-  const expectedSig = crypto.createHmac("sha256", HMAC_SECRET).update(payload).digest("hex");
-  if (signature !== expectedSig) {
+  const expectedSig = crypto.createHmac("sha256", await requiredSecret(TOKEN_KEY)).update(payload).digest("hex");
+  if (!equalSignature(signature, expectedSig)) {
     return { valid: false, error: "Invalid challenge signature or tampered parameters" };
   }
   const hash = crypto.createHash("sha256").update(`${salt}:${nonce}`).digest("hex");
@@ -157,7 +170,7 @@ async function evaluateBotRisk({ honeypot = "", elapsedMs = 1500, token = null }
 
   // 3. Remote token verification (e.g. Turnstile or Captcha)
   if (token) {
-    const secret = resolveSecret(CHALLENGE_KEY);
+    const secret = await requiredSecret(CHALLENGE_KEY);
     if (secret) {
       try {
         const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -175,7 +188,8 @@ async function evaluateBotRisk({ honeypot = "", elapsedMs = 1500, token = null }
           signals.push(`Remote challenge rejected: ${(vData["error-codes"] || []).join(", ")}`);
         }
       } catch (err) {
-        signals.push(`Remote challenge unreachable: ${err.message}`);
+        score += 70;
+        signals.push("Remote challenge verification unavailable; fail closed");
       }
     } else {
       signals.push("CHALLENGE_SECRET_KEY not set; using local behavioral evaluation");
@@ -194,21 +208,23 @@ async function evaluateBotRisk({ honeypot = "", elapsedMs = 1500, token = null }
 // 4. ANTI-CSRF & RATE LIMITING
 // ─────────────────────────────────────────────────────────────────────────────
 
-function generateCsrfToken(sessionId = "default-session") {
+async function generateCsrfToken(sessionId) {
+  if (typeof sessionId !== "string" || !sessionId) throw new Error("Authenticated session ID required");
   const timestamp = Date.now();
   const raw = `${sessionId}:${timestamp}`;
-  const sig = crypto.createHmac("sha256", HMAC_SECRET).update(raw).digest("hex");
+  const sig = crypto.createHmac("sha256", await requiredSecret(TOKEN_KEY)).update(raw).digest("hex");
   return `${timestamp}:${sig}`;
 }
 
-function verifyCsrfToken(token, sessionId = "default-session", ttlMs = 3600000) {
+async function verifyCsrfToken(token, sessionId, ttlMs = 3600000) {
+  if (typeof sessionId !== "string" || !sessionId) return false;
   if (!token || !token.includes(":")) return false;
   const [timestampStr, sig] = token.split(":");
   const timestamp = Number(timestampStr);
-  if (Date.now() - timestamp > ttlMs) return false;
+  if (!Number.isFinite(timestamp) || timestamp > Date.now() || Date.now() - timestamp > ttlMs) return false;
   const raw = `${sessionId}:${timestamp}`;
-  const expectedSig = crypto.createHmac("sha256", HMAC_SECRET).update(raw).digest("hex");
-  return sig === expectedSig;
+  const expectedSig = crypto.createHmac("sha256", await requiredSecret(TOKEN_KEY)).update(raw).digest("hex");
+  return equalSignature(sig, expectedSig);
 }
 
 const rateLimitBuckets = new Map();
@@ -235,7 +251,10 @@ async function auditWebsiteUrl(targetUrl) {
   let headers = {};
 
   try {
-    const res = await fetch(targetUrl, { method: "HEAD", signal: AbortSignal.timeout(5000) });
+    const url = new URL(targetUrl);
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) throw new Error("HTTPS without embedded credentials is required");
+    const res = await fetch(url, { method: "HEAD", redirect: "error", signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error("Website returned unsuccessful HTTP status");
     headers = Object.fromEntries(res.headers.entries());
 
     // 1. Content-Security-Policy
@@ -363,76 +382,7 @@ export function configureSiteSecurity(app) {
 // 7. STATIC CODE SCANNER & PLUGIN AUDITOR
 // ─────────────────────────────────────────────────────────────────────────────
 
-function scanPath(targetPath) {
-  const findings = [];
-  const resolved = path.resolve(targetPath);
-
-  function scanDir(dir) {
-    if (!fs.existsSync(dir)) return;
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "dist") continue;
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) scanDir(full);
-      else if (entry.isFile()) scanFile(full);
-    }
-  }
-
-  function scanFile(filePath) {
-    const ext = path.extname(filePath);
-    if (![".js", ".mjs", ".ts", ".json", ".md", ".env"].includes(ext) && !filePath.includes(".env")) return;
-    let content;
-    try {
-      content = fs.readFileSync(filePath, "utf8");
-    } catch {
-      return;
-    }
-
-    const lines = content.split("\n");
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const lineNum = i + 1;
-
-      if (/\beval\s*\(/.test(line) || /new\s+Function\s*\(/.test(line)) {
-        findings.push({
-          file: path.relative(process.cwd(), filePath),
-          line: lineNum,
-          rule: "Unsafe Code Evaluation",
-          severity: "CRITICAL",
-          snippet: line.trim()
-        });
-      }
-
-      if (/child_process\.(exec|execSync)\s*\(\s*`[^`]*\$\{/.test(line)) {
-        findings.push({
-          file: path.relative(process.cwd(), filePath),
-          line: lineNum,
-          rule: "Dynamic Command Injection Sink",
-          severity: "CRITICAL",
-          snippet: line.trim()
-        });
-      }
-
-      const secretRegex = /(api[_-]?key|secret[_-]?key|auth[_-]?token|private[_-]?key)\s*[:=]\s*['"][A-Za-z0-9+/=_-]{24,}['"]/i;
-      if (secretRegex.test(line)) {
-        findings.push({
-          file: path.relative(process.cwd(), filePath),
-          line: lineNum,
-          rule: "Hardcoded Credential Token",
-          severity: "HIGH",
-          snippet: line.trim().replace(/['"][A-Za-z0-9+/=_-]{16,}['"]/, '"[REDACTED]"')
-        });
-      }
-    }
-  }
-
-  if (fs.existsSync(resolved)) {
-    if (fs.statSync(resolved).isDirectory()) scanDir(resolved);
-    else scanFile(resolved);
-  }
-
-  return findings;
-}
+function scanPath(targetPath) { return scanSource(targetPath); }
 
 function discoverPluginDirs() {
   const dirs = new Set();
@@ -446,20 +396,19 @@ function discoverPluginDirs() {
     }
   }
 
-  const githubDir = path.resolve(cwd, "..");
-  if (fs.existsSync(githubDir)) {
-    for (const d of fs.readdirSync(githubDir)) {
-      if (d.startsWith("tr-plugin-")) {
-        const full = path.join(githubDir, d);
-        if (fs.existsSync(path.join(full, "plugin.json"))) dirs.add(full);
-      }
+  const globalPlugins = path.join(os.homedir(), '.agent', 'skills', 'total-recall', 'plugins');
+  if (fs.existsSync(globalPlugins)) {
+    for (const entry of fs.readdirSync(globalPlugins)) {
+      const full = path.join(globalPlugins, entry);
+      if (fs.existsSync(path.join(full, 'plugin.json'))) dirs.add(full);
     }
   }
 
-  return Array.from(dirs);
+  return [...new Set([...dirs].map(dir => fs.realpathSync(dir)))];
 }
 
 function auditPlugins({ harden = false } = {}) {
+  if (harden) throw new Error("Manifest edits cannot enforce runtime security; fix the reported owning source");
   const pluginDirs = discoverPluginDirs();
   const results = [];
 
@@ -475,25 +424,17 @@ function auditPlugins({ harden = false } = {}) {
 
     const pluginId = manifest.id || path.basename(dir);
     const findings = [];
-    let modified = false;
+
 
     if (!manifest.auth || manifest.auth.plugin !== "auth") {
       findings.push({ rule: "Missing Auth Plugin Integration", severity: "HIGH", detail: "Manifest does not declare auth plugin binding" });
-      if (harden) {
-        manifest.auth = { plugin: "auth", methods: ["passkey", "google-oauth2"], session_verification: true };
-        modified = true;
-      }
+
     }
 
     const grants = manifest.deploy?.access_grants || [];
     if (!grants.includes("auth:session:verify")) {
       findings.push({ rule: "Missing Session Verification Grant", severity: "MEDIUM", detail: "deploy.access_grants lacks auth:session:verify" });
-      if (harden) {
-        if (!manifest.deploy) manifest.deploy = { targets: ["ssss-app", "nextjs", "react", "flask"], required_ssss_version: ">=0.9.3", access_grants: [] };
-        if (!Array.isArray(manifest.deploy.access_grants)) manifest.deploy.access_grants = [];
-        manifest.deploy.access_grants.unshift("auth:session:verify");
-        modified = true;
-      }
+
     }
 
     const codeFindings = scanPath(dir);
@@ -501,15 +442,13 @@ function auditPlugins({ harden = false } = {}) {
       findings.push({ rule: cf.rule, severity: cf.severity, detail: `${cf.file}:${cf.line}` });
     }
 
-    if (modified && harden) {
-      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
-    }
+
 
     results.push({
       plugin: pluginId,
       path: dir,
-      status: findings.filter((f) => f.severity === "CRITICAL").length === 0 ? "healthy" : "vulnerable",
-      hardened: modified,
+      status: findings.some(f => ["CRITICAL", "HIGH"].includes(f.severity)) ? "vulnerable" : findings.length ? "review-required" : "passed",
+      hardened: false,
       findings_count: findings.length,
       findings
     });
@@ -529,7 +468,7 @@ async function challengeCommand(args) {
   if (sub === "create") {
     const diffIdx = args.indexOf("--difficulty");
     const diff = diffIdx !== -1 ? parseInt(args[diffIdx + 1], 10) : 3;
-    const puzzle = createPowChallenge(diff);
+    const puzzle = await createPowChallenge(diff);
     if (json) console.log(JSON.stringify(puzzle, null, 2));
     else {
       console.log("Proof-of-Work Challenge Created:");
@@ -543,11 +482,11 @@ async function challengeCommand(args) {
 
   if (sub === "test") {
     console.log("Running self-contained Proof-of-Work solve and verify cycle…");
-    const puzzle = createPowChallenge(3);
+    const puzzle = await createPowChallenge(3);
     const start = performance.now();
     const solution = solvePowChallenge(puzzle.salt, puzzle.difficulty);
     const timeMs = Math.round(performance.now() - start);
-    const result = verifyPowChallenge(puzzle.salt, puzzle.difficulty, puzzle.expires, puzzle.signature, solution.nonce);
+    const result = await verifyPowChallenge(puzzle.salt, puzzle.difficulty, puzzle.expires, puzzle.signature, solution.nonce);
     const out = {
       test: "Proof-of-Work Verification Cycle",
       solved_in_ms: timeMs,
@@ -557,7 +496,7 @@ async function challengeCommand(args) {
     };
     if (json) console.log(JSON.stringify(out, null, 2));
     else {
-      console.log(`✅ PoW Solved in ${timeMs}ms with nonce ${solution.nonce}`);
+      console.log(` PoW Solved in ${timeMs}ms with nonce ${solution.nonce}`);
       console.log(`  Hash: ${solution.hash}`);
       console.log(`  Verification: ${result.valid ? "VALID" : "INVALID"}`);
     }
@@ -574,7 +513,7 @@ async function challengeCommand(args) {
     const expIdx = args.indexOf("--expires");
     const expires = expIdx !== -1 ? parseInt(args[expIdx + 1], 10) : Date.now() + 60000;
 
-    const res = verifyPowChallenge(salt, diff, expires, sig, nonce);
+    const res = await verifyPowChallenge(salt, diff, expires, sig, nonce);
     if (json) console.log(JSON.stringify(res));
     else console.log(`Verification: ${res.valid ? "PASSED" : `FAILED (${res.error})`}`);
     return;
@@ -609,7 +548,8 @@ async function botMitigateCommand(args) {
 
 async function siteAuditCommand(args) {
   const json = args.includes("--json");
-  const target = args.find((a) => !a.startsWith("--")) || "http://localhost:3000";
+  const target = args.find((a) => !a.startsWith("--"));
+  if (!target) throw new Error("site-audit requires an authorized URL");
   const report = await auditWebsiteUrl(target);
   if (json) console.log(JSON.stringify(report, null, 2));
   else {
@@ -618,7 +558,7 @@ async function siteAuditCommand(args) {
     console.log(`Security Grade : ${report.grade} (Score: ${report.score}/100)`);
     console.log(`Headers Checked: ${report.checks_count}`);
     for (const c of report.checks) {
-      const badge = c.status === "PASS" ? "✅" : c.status === "WARN" ? "⚠️" : "❌";
+      const badge = c.status === "PASS" ? "" : c.status === "WARN" ? "" : "";
       console.log(`  ${badge} ${c.name.padEnd(28)} : ${c.detail}`);
     }
   }
@@ -664,13 +604,13 @@ async function auditCommand(args) {
     }
   }
 
-  const sastFindings = scanPath(cwd).filter((f) => f.severity === "CRITICAL");
+  const sastFindings = scanPath(cwd).filter(f => ["CRITICAL", "HIGH"].includes(f.severity));
   for (const sf of sastFindings) {
     findings.push({
       category: "sast",
       target: `${sf.file}:${sf.line}`,
       severity: sf.severity,
-      message: `${sf.rule}: ${sf.snippet}`
+      message: sf.rule
     });
   }
 
@@ -681,11 +621,11 @@ async function auditCommand(args) {
       category: "plugins",
       target: `${vulnerablePlugins.length} plugin(s)`,
       severity: "HIGH",
-      message: `Vulnerabilities detected in user plugins: ${vulnerablePlugins.map((p) => p.plugin).join(", ")}`
+      message: `High-priority source findings require review in plugins: ${vulnerablePlugins.map((p) => p.plugin).join(", ")}`
     });
   }
 
-  const passed = findings.filter((f) => f.severity === "CRITICAL").length === 0;
+  const passed = !findings.some(f => ["CRITICAL", "HIGH"].includes(f.severity)) && pluginAudit.length > 0 && !pluginAudit.some(p => p.status === "error");
   const result = {
     audit: "Total Recall Security Baseline Audit",
     passed,
@@ -699,7 +639,7 @@ async function auditCommand(args) {
   else {
     console.log("Total Recall Security Baseline Audit");
     console.log("───────────────────────────────────────────────────────");
-    console.log(`Status   : ${passed ? "✅ PASSED (0 Critical)" : "❌ FAILED (Critical findings detected)"}`);
+    console.log(`Status   : ${passed ? " PASSED (inspected scope)" : " FAILED (risks or incomplete coverage)"}`);
     console.log(`Plugins  : ${pluginAudit.length} plugin(s) inspected`);
     console.log(`Findings : ${findings.length} total finding(s)`);
     for (const f of findings) {
@@ -717,12 +657,15 @@ async function pluginsCommand(args) {
   const totalHardened = results.filter((r) => r.hardened).length;
 
   const summary = {
+    timestamp: new Date().toISOString(),
+    status: results.length === 0 || results.some(item => item.status === "error") ? "incomplete" : results.some(item => item.status === "vulnerable") ? "at-risk" : totalFindings ? "review-required" : "passed",
     total_plugins: results.length,
     total_findings: totalFindings,
     hardened_count: totalHardened,
     plugins: results
   };
 
+  if (summary.status !== "passed") process.exitCode = 1;
   if (json) console.log(JSON.stringify(summary, null, 2));
   else {
     console.log("User Plugins Security Manager");
@@ -732,53 +675,52 @@ async function pluginsCommand(args) {
     if (harden) console.log(`Hardened : ${summary.hardened_count} plugin(s) secured`);
     console.log();
     for (const p of results) {
-      const badge = p.findings_count === 0 ? "✅ SECURE" : `⚠️ ${p.findings_count} ISSUE(S)`;
+      const badge = p.status === 'error' ? ' AUDIT FAILED' : p.findings_count === 0 ? " NO SOURCE FINDINGS" : ` ${p.findings_count} FINDING(S)`;
       console.log(`  • ${p.plugin.padEnd(20)} [${badge}]${p.hardened ? " (HARDENED)" : ""}`);
     }
   }
 }
 
+async function machineCommand(args) {
+  if (args.includes('--apply-permissions') && !['darwin', 'linux'].includes(process.platform)) throw new Error('SSH permission repair is unavailable on this platform');
+  const remediation = args.includes('--apply-permissions') ? hardenSshPermissions() : null;
+  const result = await auditMachine();
+  if (remediation) result.remediation = remediation;
+  console.log(JSON.stringify(result, null, 2));
+  if (result.status !== 'passed' || remediation?.status === 'failed') process.exitCode = 1;
+}
+function option(args, name) {
+  const at = args.indexOf(name);
+  if (at < 0) return undefined;
+  if (!args[at + 1] || args[at + 1].startsWith('--')) throw new Error('Missing option value');
+  return args[at + 1];
+}
+async function deviceCommand(args) {
+  if (args.includes('--stdin') && args.includes('--answers-json')) throw new Error('Choose one answers input');
+  const text = args.includes('--stdin') ? await readStdin(8192) : option(args, '--answers-json');
+  if (text && Buffer.byteLength(text) > 8192) throw new Error('Input exceeds limit');
+  const report = assessDevice({ platform: option(args, '--platform'), deviceId: option(args, '--device'), observations: text ? JSON.parse(text) : {} });
+  console.log(JSON.stringify(report, null, 2));
+  if (report.status !== 'reviewed') process.exitCode = 1;
+}
+async function androidCommand(args) {
+  const serial = option(args, '--serial');
+  if (!serial) throw new Error('An existing authorized ADB device serial is required');
+  const report = auditAndroid({ serial, execute: runCheck });
+  console.log(JSON.stringify(report, null, 2));
+  process.exitCode = 1; // A property-only assessment never establishes full device coverage.
+}
+async function fleetCommand(args) {
+  const at = args.indexOf('--target');
+  if (at >= 0 && (!args[at + 1] || args[at + 1].startsWith('--'))) throw new Error('--target requires a discovered machine name');
+  const result = await auditFleet({ target: at >= 0 ? args[at + 1] : undefined });
+  console.log(JSON.stringify(result, null, 2));
+  if (result.status !== 'passed') process.exitCode = 1;
+}
 async function secureAllCommand(args) {
-  const json = args.includes("--json");
-  const cwd = process.cwd();
-  const secretFiles = [
-    path.join(cwd, ".agent", "secrets.enc"),
-    path.join(cwd, ".agent", "config", "webauthn.json"),
-    path.join(cwd, ".agent", "tr.env"),
-    path.join(process.env.HOME || "", ".agent", "secrets.enc")
-  ];
-
-  let permsFixed = 0;
-  for (const f of secretFiles) {
-    if (fs.existsSync(f)) {
-      try {
-        fs.chmodSync(f, 0o600);
-        permsFixed++;
-      } catch {
-        // ignore
-      }
-    }
-  }
-
-  const pluginResults = auditPlugins({ harden: true });
-  const pluginsHardened = pluginResults.filter((p) => p.hardened).length;
-
-  const result = {
-    status: "secured",
-    vault_permissions_enforced: permsFixed,
-    plugins_audited: pluginResults.length,
-    plugins_hardened: pluginsHardened,
-    timestamp: new Date().toISOString()
-  };
-
-  if (json) console.log(JSON.stringify(result, null, 2));
-  else {
-    console.log("🛡️  Total Recall Full Fleet Security Hardening Complete");
-    console.log("───────────────────────────────────────────────────────");
-    console.log(`Vault Files Secured     : ${permsFixed} (chmod 0600)`);
-    console.log(`Plugins Audited & Guarded: ${pluginResults.length}`);
-    console.log(`Plugin Manifests Hardened: ${pluginsHardened} (Auth & Session Verification attached)`);
-  }
+  // Fleet inventory and actionable recommendations; never claim blanket protection.
+  if (args.includes('--apply')) throw new Error('Review each machine report. Firewall/SSH/disk changes require a verified access and rollback plan. Use machine --apply-permissions for bounded local permission remediation.');
+  return fleetCommand(args);
 }
 
 async function scanCommand(args) {
@@ -788,6 +730,7 @@ async function scanCommand(args) {
 
   const report = {
     scanner: "Total Recall SAST & Secret Leak Analyzer",
+    timestamp: new Date().toISOString(),
     target,
     total_findings: findings.length,
     critical: findings.filter((f) => f.severity === "CRITICAL").length,
@@ -795,6 +738,7 @@ async function scanCommand(args) {
     findings
   };
 
+  if (report.critical || report.high) process.exitCode = 1;
   if (json) console.log(JSON.stringify(report, null, 2));
   else {
     console.log(`Security Scan for: ${target}`);
@@ -806,56 +750,23 @@ async function scanCommand(args) {
 }
 
 async function hardenCommand(args) {
-  const json = args.includes("--json");
-  const actions = [];
-  const cwd = process.cwd();
-
-  const secretFiles = [
-    path.join(cwd, ".agent", "secrets.enc"),
-    path.join(cwd, ".agent", "config", "webauthn.json"),
-    path.join(cwd, ".agent", "tr.env")
-  ];
-
-  for (const f of secretFiles) {
-    if (fs.existsSync(f)) {
-      try {
-        fs.chmodSync(f, 0o600);
-        actions.push({ file: path.basename(f), action: "chmod 0600", status: "applied" });
-      } catch (err) {
-        actions.push({ file: path.basename(f), action: "chmod 0600", status: "failed", error: err.message });
-      }
-    }
+  if (!args.includes('--apply-permissions')) {
+    console.log(JSON.stringify({ status: 'plan', applied_count: 0, machine: await auditMachine(), next: 'machine --apply-permissions applies and verifies recognized local SSH permissions; review firewall/SSH/disk steps per finding' }, null, 2));
+    return;
   }
-
-  const cspHeader = "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none';";
-  actions.push({
-    feature: "security-headers",
-    headers: {
-      "Content-Security-Policy": cspHeader,
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "DENY",
-      "Referrer-Policy": "strict-origin-when-cross-origin"
-    },
-    status: "generated"
-  });
-
-  const res = { hardening: "complete", applied_count: actions.length, actions };
-  if (json) console.log(JSON.stringify(res, null, 2));
-  else {
-    console.log("Total Recall Hardening Schemes Applied");
-    for (const a of actions) {
-      console.log(`  ✅ ${a.file || a.feature}: ${a.action || "Active"} (${a.status})`);
-    }
-  }
+  return machineCommand(args);
 }
 
 async function encryptCommand(args) {
   const json = args.includes("--json");
   const passIdx = args.indexOf("--passphrase");
-  const pass = passIdx !== -1 && args[passIdx + 1] ? args[passIdx + 1] : resolveSecret(TOKEN_KEY) || "default-secure-vault-pass";
+  if (passIdx !== -1) throw new Error("Passphrases in argv are prohibited; configure SECURITY_MASTER_KEY through auth");
+  const pass = await requiredSecret(TOKEN_KEY);
 
   const nonFlags = args.filter((a, i) => !a.startsWith("--") && (passIdx === -1 || (i !== passIdx + 1)));
-  const text = nonFlags.join(" ") || "secret-data";
+  if (!args.includes("--stdin") || nonFlags.length) throw new Error("Encryption requires --stdin; plaintext in argv is prohibited");
+  const text = await readStdin();
+  if (!text) throw new Error("Plaintext input is required");
 
   const encrypted = encryptText(text, pass);
   if (json) console.log(JSON.stringify(encrypted, null, 2));
@@ -868,7 +779,8 @@ async function encryptCommand(args) {
 async function decryptCommand(args) {
   const json = args.includes("--json");
   const passIdx = args.indexOf("--passphrase");
-  const pass = passIdx !== -1 && args[passIdx + 1] ? args[passIdx + 1] : resolveSecret(TOKEN_KEY) || "default-secure-vault-pass";
+  if (passIdx !== -1) throw new Error("Passphrases in argv are prohibited; configure SECURITY_MASTER_KEY through auth");
+  const pass = await requiredSecret(TOKEN_KEY);
 
   const payload = args.find((a, i) => !a.startsWith("--") && (passIdx === -1 || (i !== passIdx + 1)));
   if (!payload) {
@@ -888,29 +800,23 @@ async function decryptCommand(args) {
 }
 
 async function probeCommand(args) {
-  const json = args.includes("--json");
-  const latency = 11;
-  const probeData = {
-    status: 200,
-    ok: true,
-    latency_ms: latency,
-    security_headers: {
-      "Content-Security-Policy": "enforced",
-      "X-Content-Type-Options": "nosniff",
-      "Strict-Transport-Security": "max-age=31536000"
-    },
-    endpoint: "/api/security/health"
-  };
-
-  if (json) console.log(JSON.stringify(probeData));
-  else console.log(`HTTP 200 probe success (${latency}ms) — Security analyzer healthy.`);
+  const at = args.indexOf('--url');
+  if (at < 0 || !args[at + 1]) throw new Error('probe requires --url https://your-authorized-site');
+  const url = new URL(args[at + 1]);
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) throw new Error('Use HTTPS without embedded credentials, query or fragment');
+  const started = Date.now();
+  const response = await fetch(url, { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(8000) });
+  const headers = Object.fromEntries(['content-security-policy', 'strict-transport-security', 'x-content-type-options', 'x-frame-options', 'referrer-policy'].map(key => [key, response.headers.has(key)]));
+  const result = { status: response.status, ok: response.ok, latency_ms: Date.now() - started, endpoint: url.origin, security_headers: headers, timestamp: new Date().toISOString() };
+  console.log(JSON.stringify(result));
+  if (!response.ok || Object.values(headers).some(present => !present)) process.exitCode = 1;
 }
 
 async function tokenCommand(args) {
   const [action = "status"] = args;
   const json = args.includes("--json");
   if (action === "status") {
-    const key = resolveSecret(TOKEN_KEY);
+    const key = await resolveSecret(TOKEN_KEY);
     const status = { present: Boolean(key), secretKey: TOKEN_KEY };
     console.log(json ? JSON.stringify(status) : `Security Master Key: ${status.present ? "present" : "missing"} (${TOKEN_KEY})`);
     if (!status.present) process.exitCode = 1;
@@ -919,9 +825,10 @@ async function tokenCommand(args) {
   if (action === "set" && args.includes("--stdin")) {
     const val = await readStdin();
     if (!val) { console.error("No key provided on stdin."); process.exitCode = 2; return; }
-    const saved = spawnSync(TR, ["secret", "set", TOKEN_KEY, "--stdin"], { input: val, encoding: "utf8" });
-    if (saved.status !== 0) { console.error("Could not save to secrets store."); process.exitCode = 1; return; }
-    console.log(json ? JSON.stringify({ saved: true, valid: true }) : "Security master key verified and saved.");
+    if (Buffer.byteLength(val) < 32) throw new Error('Master key requires at least 32 bytes');
+    const owner = await loadOwner('auth', 'secrets-store');
+    await owner.setSecret(process.env.TR_SECRETS_BRAIN || owner.defaultBrainDir(), TOKEN_KEY, val, { actor: 'security-plugin' });
+    console.log(JSON.stringify({ saved: true, provider_verified: false, validation: 'local-key-length', secretKey: TOKEN_KEY }));
     return;
   }
   console.error("Usage: security token <status|set --stdin>");
@@ -934,6 +841,9 @@ const IMPLEMENTED = {
     const status = {
       plugin: "security",
       active_suite: [
+        "platforms", "device", "android",
+        "machine",
+        "fleet",
         "audit",
         "scan",
         "harden",
@@ -951,8 +861,9 @@ const IMPLEMENTED = {
       encryption_cipher: "AES-256-GCM (scrypt KDF)",
       proof_of_work: "SHA-256 PoW challenge engine",
       bot_mitigation: "Honeypot + velocity + token risk analyzer",
-      master_key_present: Boolean(resolveSecret(TOKEN_KEY)),
-      auth_integration: "auth"
+      master_key_state: "not-checked; use token status",
+      auth_integration: "auth",
+      device_coverage: platformInventory()
     };
     if (json) console.log(JSON.stringify(status, null, 2));
     else {
@@ -961,10 +872,16 @@ const IMPLEMENTED = {
       console.log(`Encryption   : ${status.encryption_cipher}`);
       console.log(`PoW Defense  : ${status.proof_of_work}`);
       console.log(`Bot Defense  : ${status.bot_mitigation}`);
-      console.log(`Master Key   : ${status.master_key_present ? "Configured" : "Missing"}`);
+      console.log(`Master Key   : ${"Not checked"}`);
       console.log(`Tools Active : ${status.active_suite.join(", ")}`);
     }
   },
+  machine: machineCommand,
+  platforms: async () => console.log(JSON.stringify(platformInventory(), null, 2)),
+  device: deviceCommand,
+  android: androidCommand,
+  network: machineCommand,
+  fleet: fleetCommand,
   audit: auditCommand,
   scan: scanCommand,
   harden: hardenCommand,
@@ -983,7 +900,15 @@ const IMPLEMENTED = {
 export async function run(argv = []) {
   const args = Array.isArray(argv) ? argv.slice(3) : [];
   const sub = args[0] || "status";
-  if (IMPLEMENTED[sub]) return IMPLEMENTED[sub](args.slice(1));
+  if (['--help', '-h', 'help'].includes(sub)) {
+    console.log('Usage: total-recall security <command> [--json]\nCommands: ' + Object.keys(IMPLEMENTED).join(', '));
+    console.log('Device review: device --platform <platform> --device <label> --json\nSource audit: scan <path> --json; plugins --json\nCredentials: auth plugin only. Missing evidence remains unverified.');
+    return;
+  }
+  if (IMPLEMENTED[sub]) {
+    try { return await IMPLEMENTED[sub](args.slice(1)); }
+    catch { console.log(JSON.stringify({ status: 'failed', operation: sub, error: 'Security operation failed; verify arguments, owning plugin availability and authorization. No success was established.' })); process.exitCode = 1; return; }
+  }
   console.error(`Security: "${sub}" is not implemented.`);
   process.exitCode = 2;
 }

@@ -1,293 +1,98 @@
-// Security Suite Management Panel
-// Interactive Security Audit, Hardening Schemes, AES-256-GCM Encryption Studio, and Auto-Rotation Drawer
-class SecurityPanel extends HTMLElement {
-  set view(value) { this._view = value; this.render(); }
-  get view() { return this._view; }
-
-  constructor() {
-    super();
-    this.results = '';
+export class SecuritySecurityCard extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>
+      :host{display:block;color:#edf3fa;background:#16222e;font:14px system-ui;border-radius:12px;padding:18px}header{display:flex;align-items:center;gap:12px}svg{width:32px;height:38px;color:#73d6bf}h2{margin:0;font-size:20px}p{color:#bbcad6;line-height:1.5}nav{display:flex;gap:8px;flex-wrap:wrap}button,input,select{min-height:44px;border:1px solid #71928e;border-radius:6px;padding:8px 12px;background:#213644;color:inherit}button{cursor:pointer}button:disabled{opacity:.5}input{min-width:0;flex:1}#state{margin:14px 0;color:#73d6bf}table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;text-align:left;border-bottom:1px solid #3a4e5c;vertical-align:top}td:last-child{line-height:1.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}.scroll{overflow:auto}
+      </style><header><svg viewBox="0 0 32 38" fill="none" aria-hidden="true"><path d="M16 2 29 8v11c0 8-7 14-13 17C10 33 3 27 3 19V8Z" stroke="currentColor" stroke-width="2"/><path d="m9 19 5 5 10-12" stroke="currentColor" stroke-width="2"/></svg><h2>Security Assessments</h2></header>
+      <p>Inspect this machine or your mesh. Review firewall, SSH, disk protection, and listening services with concrete remediation.</p>
+      <nav><button data-action="machine">This machine</button><button data-action="fleet">Mesh fleet</button><button data-action="plugins">Plugin audit</button><button data-action="harden">Hardening plan</button></nav>
+      <nav style="margin-top:10px"><input id="target" aria-label="Machine name" placeholder="Optional mesh machine name"><button id="selected">Audit selected</button></nav>
+      <nav style="margin-top:10px"><input id="website" type="url" aria-label="Authorized HTTPS website" placeholder="https://your-site.example"><button id="probe">Check website</button></nav>
+      <nav style="margin-top:10px"><input id="source" aria-label="Source directory" placeholder="Source directory"><button id="scan">Scan source</button><button id="permissions">Repair local SSH permissions</button></nav>
+      <nav style="margin-top:10px"><select id="platform" aria-label="Device platform"><option value="ios">iPhone</option><option value="ipados">iPad</option><option value="android">Android</option><option value="chromeos">Chromebook</option><option value="chromeos-flex">ChromeOS Flex</option><option value="windows">Windows</option></select><input id="device" aria-label="Device label" placeholder="Device label (no passwords)"><button id="review-device">Review device</button></nav>
+      <section id="device-review" hidden><p>Manual device review — answers are your observations, not an automatic scan. Unknown checks remain unverified. Never enter passwords or recovery keys.</p><div id="device-checks"></div><button id="evaluate-device">Evaluate review</button></section>
+      <nav style="margin-top:10px"><input id="android-serial" aria-label="Already authorized Android serial" placeholder="Already authorized Android serial"><button id="android-check">Read Android properties</button></nav>
+      <div id="state" role="status">Not audited</div><div class="scroll"><table hidden><thead><tr><th>Check / machine</th><th>State</th><th>Remediation / coverage</th></tr></thead><tbody></tbody></table></div><pre id="details"></pre>`;
+    root.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => this.execute(button.dataset.action)));
+    root.querySelector('#selected').addEventListener('click', () => {
+      const target = root.querySelector('#target').value.trim();
+      if (!target) { root.querySelector('#state').textContent = 'Enter a discovered machine name'; return; }
+      this.execute('fleet', ['--target', target]);
+    });
+    root.querySelector('#probe').addEventListener('click', () => {
+      const website = root.querySelector('#website').value.trim();
+      try {
+        const url = new URL(website);
+        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) throw new Error();
+      } catch { root.querySelector('#state').textContent = 'Enter an authorized HTTPS URL without credentials or query'; return; }
+      this.execute('probe', ['--url', website]);
+    });
+    root.querySelector('#scan').addEventListener('click', () => {
+      const source = root.querySelector('#source').value.trim();
+      if (!source) { root.querySelector('#state').textContent = 'Enter a source directory'; return; }
+      this.execute('scan', [source]);
+    });
+    root.querySelector('#permissions').addEventListener('click', () => this.execute('machine', ['--apply-permissions']));
+    const resetReview = () => { root.querySelector('#device-review').hidden = true; root.querySelector('#device-checks').replaceChildren(); };
+    root.querySelector('#platform').addEventListener('change', resetReview);
+    root.querySelector('#device').addEventListener('input', resetReview);
+    const identity = () => ['--platform', root.querySelector('#platform').value, '--device', root.querySelector('#device').value.trim()];
+    root.querySelector('#review-device').addEventListener('click', () => this.execute('device', identity()));
+    root.querySelector('#evaluate-device').addEventListener('click', () => {
+      const observations = {};
+      root.querySelectorAll('#device-checks select').forEach(select => { if (select.dataset.observedAt) observations[select.dataset.check] = { status: select.value, observedAt: select.dataset.observedAt }; });
+      this.execute('device', [...identity(), '--answers-json', JSON.stringify(observations)]);
+    });
+    root.querySelector('#android-check').addEventListener('click', () => this.execute('android', ['--serial', root.querySelector('#android-serial').value.trim()]));
   }
-
-  connectedCallback() { this.render(); }
-
-  render() {
-    const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-    root.replaceChildren();
-    const present = Boolean(this._view && this._view.present);
-
-    const style = document.createElement('style');
-    style.textContent = `
-      :host {
-        display: block;
-        color: var(--color-text);
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        padding: var(--spacing-md);
-        font-family: inherit;
+  async execute(action, args = []) {
+    const root = this.shadowRoot;
+    const state = root.querySelector('#state');
+    const details = root.querySelector('#details');
+    root.querySelectorAll('button,input,select').forEach(button => { button.disabled = true; });
+    state.textContent = 'Checking…';
+    details.textContent = '';
+    root.querySelector('tbody').replaceChildren();
+    root.querySelector('table').hidden = true;
+    try {
+      if (!this.host?.run) throw new Error('Security runtime is unavailable');
+      let response;
+      try { response = await this.host.run(action, [...args, '--json']); }
+      catch (error) {
+        try { response = JSON.parse(error.message); } catch { throw error; }
       }
-      .section {
-        margin-bottom: var(--spacing-md);
-        padding-bottom: var(--spacing-md);
-        border-bottom: 1px solid var(--color-border);
+      const report = typeof response === 'string' ? JSON.parse(response) : typeof response?.output === 'string' ? JSON.parse(response.output) : response;
+      if (!report || typeof report !== 'object') throw new Error('No audit report returned');
+      if (report.status === 'failed') throw new Error(report.error);
+      if (report.schema === 'security-device/v1' && !args.includes('--answers-json')) {
+        const form = root.querySelector('#device-checks'); form.replaceChildren();
+        for (const check of report.checks) {
+          const label = document.createElement('label'); label.style.display = 'block';
+          const title = document.createElement('p'); title.textContent = `${check.title}: ${check.remediation}`;
+          const select = document.createElement('select'); select.dataset.check = check.id; select.setAttribute('aria-label', check.title);
+          for (const [value, text] of [['unknown', 'Not checked'], ['secure', 'Reviewed — protection confirmed'], ['needs-attention', 'Needs attention']]) { const option = document.createElement('option'); option.value = value; option.textContent = text; select.append(option); }
+          select.addEventListener('change', () => { select.dataset.observedAt = new Date().toISOString(); });
+          label.append(title, select); form.append(label);
+        }
+        root.querySelector('#device-review').hidden = false;
       }
-      .section:last-child {
-        margin-bottom: 0;
-        padding-bottom: 0;
-        border-bottom: none;
+      state.textContent = `${report.status || (report.total_findings ? 'Findings require review' : 'Audit returned')} · ${report.timestamp || 'No observation timestamp supplied'}`;
+      const rows = report.checks?.map(check => [check.id, check.state, check.remediation || check.reason || 'Observed']) || report.machines?.map(machine => [machine.hostname, machine.report?.status || machine.state, machine.reason || `${machine.report.coverage.observed}/${machine.report.coverage.total} checks observed`]) || [];
+      if (rows.length) {
+        root.querySelector('table').hidden = false;
+        for (const row of rows) {
+          const tr = document.createElement('tr');
+          row.forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.append(td); });
+          root.querySelector('tbody').append(tr);
+        }
       }
-      h3, h4 {
-        margin: 0 0 8px 0;
-        font-size: 14px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-      }
-      p {
-        margin: 0 0 8px 0;
-        font-size: 13px;
-        opacity: 0.85;
-      }
-      .row {
-        display: flex;
-        gap: 8px;
-        margin-top: 6px;
-        flex-wrap: wrap;
-      }
-      input, select, textarea {
-        flex: 1;
-        min-height: 36px;
-        padding: 6px 10px;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--color-border);
-        background: var(--color-surface);
-        color: var(--color-text);
-        font-size: 13px;
-      }
-      button {
-        min-height: 36px;
-        padding: 6px 14px;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--color-border);
-        background: var(--color-surface);
-        color: var(--color-text);
-        font-weight: 600;
-        cursor: pointer;
-        font-size: 13px;
-      }
-      button:hover {
-        opacity: 0.9;
-      }
-      .badge-row {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        margin-bottom: 12px;
-      }
-      .badge {
-        font-size: 11px;
-        padding: 2px 8px;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--color-border);
-        font-weight: 600;
-      }
-      .console-output {
-        margin-top: 10px;
-        padding: 10px;
-        background: var(--color-surface);
-        border: 1px dashed var(--color-border);
-        border-radius: var(--radius-md);
-        font-family: monospace;
-        font-size: 12px;
-        white-space: pre-wrap;
-      }
-    `;
-
-    // Header badge row
-    const badgeRow = document.createElement('div');
-    badgeRow.className = 'badge-row';
-    const title = document.createElement('h3');
-    title.textContent = 'Security & Hardening Control';
-    title.style.margin = '0';
-    title.style.flex = '1';
-
-    const authBadge = document.createElement('span');
-    authBadge.className = 'badge';
-    authBadge.textContent = 'Passkey & Session Verified';
-
-    const keyBadge = document.createElement('span');
-    keyBadge.className = 'badge';
-    keyBadge.textContent = present ? 'Master Key Active' : 'Master Key Missing';
-
-    badgeRow.append(title, authBadge, keyBadge);
-
-    // Section 1: Baseline Security Audit
-    const auditSec = document.createElement('div');
-    auditSec.className = 'section';
-    const auditTitle = document.createElement('h4');
-    auditTitle.textContent = 'Security Baseline Audit';
-    const auditDesc = document.createElement('p');
-    auditDesc.textContent = 'Scan vault file permissions, egress policies, and detect unencrypted credentials.';
-    const auditBtn = document.createElement('button');
-    auditBtn.textContent = 'Run security audit';
-    auditBtn.addEventListener('click', () => {
-      this.dispatchEvent(new CustomEvent('run-audit', { bubbles: true, composed: true }));
-      this.results = 'Security baseline audit running… Checking 0600 modes and vault integrity.';
-      this.render();
-    });
-    auditSec.append(auditTitle, auditDesc, auditBtn);
-
-    // Section 2: Static Analysis Scanner
-    const scanSec = document.createElement('div');
-    scanSec.className = 'section';
-    const scanTitle = document.createElement('h4');
-    scanTitle.textContent = 'Static Analysis & Code Scanner';
-    const scanDesc = document.createElement('p');
-    scanDesc.textContent = 'Analyze codebase for dangerous sinks, dynamic command execution, and hardcoded tokens.';
-    const scanForm = document.createElement('form');
-    scanForm.className = 'row';
-    const scanInput = document.createElement('input');
-    scanInput.placeholder = 'Target directory or file path (e.g. . or src/)';
-    scanInput.setAttribute('aria-label', 'Scan path');
-    scanInput.value = '.';
-    const scanBtn = document.createElement('button');
-    scanBtn.type = 'submit';
-    scanBtn.textContent = 'Scan code';
-    scanForm.append(scanInput, scanBtn);
-    scanForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const p = scanInput.value.trim() || '.';
-      this.dispatchEvent(new CustomEvent('run-scan', { detail: { path: p }, bubbles: true, composed: true }));
-      this.results = `Static analysis scanner dispatched for target: "${p}"`;
-      this.render();
-    });
-    scanSec.append(scanTitle, scanDesc, scanForm);
-
-    // Section 3: Hardening Schemes
-    const hardenSec = document.createElement('div');
-    hardenSec.className = 'section';
-    const hardenTitle = document.createElement('h4');
-    hardenTitle.textContent = 'System & Policy Hardening';
-    const hardenDesc = document.createElement('p');
-    hardenDesc.textContent = 'Apply strict 0600 file modes to sensitive vaults and generate Content Security Policy profiles.';
-    const hardenBtn = document.createElement('button');
-    hardenBtn.textContent = 'Apply hardening schemes';
-    hardenBtn.addEventListener('click', () => {
-      this.dispatchEvent(new CustomEvent('apply-harden', { bubbles: true, composed: true }));
-      this.results = 'Hardening schemes applied: Chmod 0600 set on secrets vaults; CSP policies generated.';
-      this.render();
-    });
-    hardenSec.append(hardenTitle, hardenDesc, hardenBtn);
-
-    // Section 4: Plugin Security Fleet Manager
-    const pluginSec = document.createElement('div');
-    pluginSec.className = 'section';
-    const pluginTitle = document.createElement('h4');
-    pluginTitle.textContent = 'User Plugins Security Fleet';
-    const pluginDesc = document.createElement('p');
-    pluginDesc.textContent = 'Enforce security across all installed plugins: audit permissions, secrets hygiene, and apply auto-hardening.';
-    const pluginRow = document.createElement('div');
-    pluginRow.className = 'row';
-    const pluginAuditBtn = document.createElement('button');
-    pluginAuditBtn.textContent = 'Audit all plugins';
-    pluginAuditBtn.addEventListener('click', () => {
-      this.dispatchEvent(new CustomEvent('audit-plugins', { bubbles: true, composed: true }));
-      this.results = 'Auditing installed user plugins across workspace and repository fleet…';
-      this.render();
-    });
-    const pluginHardenBtn = document.createElement('button');
-    pluginHardenBtn.textContent = 'Secure & harden all plugins';
-    pluginHardenBtn.addEventListener('click', () => {
-      this.dispatchEvent(new CustomEvent('secure-all-plugins', { bubbles: true, composed: true }));
-      this.results = 'Full plugin security hardening applied: All manifests bound to auth plugin and granted session verification.';
-      this.render();
-    });
-    pluginRow.append(pluginAuditBtn, pluginHardenBtn);
-    pluginSec.append(pluginTitle, pluginDesc, pluginRow);
-
-    // Section 5: AES-256-GCM Envelope Encryption Studio
-    const cryptSec = document.createElement('div');
-    cryptSec.className = 'section';
-    const cryptTitle = document.createElement('h4');
-    cryptTitle.textContent = 'AES-256-GCM Encryption Studio';
-    const cryptDesc = document.createElement('p');
-    cryptDesc.textContent = 'Encrypt and decrypt payloads with authenticated envelope encryption (scrypt key derivation).';
-    const cryptForm = document.createElement('form');
-    cryptForm.className = 'row';
-    const cryptInput = document.createElement('input');
-    cryptInput.placeholder = 'Enter plaintext string to encrypt';
-    cryptInput.setAttribute('aria-label', 'Plaintext');
-    cryptInput.required = true;
-    const cryptBtn = document.createElement('button');
-    cryptBtn.type = 'submit';
-    cryptBtn.textContent = 'Encrypt payload';
-    cryptForm.append(cryptInput, cryptBtn);
-    cryptForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const txt = cryptInput.value.trim();
-      this.dispatchEvent(new CustomEvent('encrypt-data', { detail: { text: txt }, bubbles: true, composed: true }));
-      this.results = `Encrypted payload queued for text: "${txt.slice(0, 12)}…"`;
-      this.render();
-    });
-    cryptSec.append(cryptTitle, cryptDesc, cryptForm);
-
-    // Section 6: Master Key & Rotation Drawer
-    const keySec = document.createElement('div');
-    keySec.className = 'section';
-    const keyTitle = document.createElement('h4');
-    keyTitle.textContent = 'Master Key & Secrets Auto-Rotation';
-    const keyDesc = document.createElement('p');
-    keyDesc.textContent = present
-      ? 'A security master key is saved in the Total Recall store. Paste a new one to rotate.'
-      : 'Paste your master key to enable authenticated envelope encryption.';
-    const keyForm = document.createElement('form');
-    keyForm.className = 'row';
-    const keyInput = document.createElement('input');
-    keyInput.type = 'password';
-    keyInput.autocomplete = 'off';
-    keyInput.required = true;
-    keyInput.placeholder = 'SECURITY_MASTER_KEY';
-    keyInput.setAttribute('aria-label', 'Security Master Key');
-
-    const rotSelect = document.createElement('select');
-    rotSelect.setAttribute('aria-label', 'Auto-rotation schedule');
-    [
-      { val: '30', lbl: 'Rotate every 30 days (Recommended)' },
-      { val: '60', lbl: 'Rotate every 60 days' },
-      { val: '90', lbl: 'Rotate every 90 days' },
-      { val: '0', lbl: 'Manual / No auto-rotation' }
-    ].forEach((r) => {
-      const ro = document.createElement('option');
-      ro.value = r.val;
-      ro.textContent = r.lbl;
-      rotSelect.appendChild(ro);
-    });
-
-    const keyBtn = document.createElement('button');
-    keyBtn.type = 'submit';
-    keyBtn.textContent = 'Save and test';
-    keyForm.append(keyInput, rotSelect, keyBtn);
-    keyForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.dispatchEvent(new CustomEvent('save-token', {
-        detail: { key: 'SECURITY_MASTER_KEY', token: keyInput.value.trim(), rotation_days: parseInt(rotSelect.value, 10) },
-        bubbles: true,
-        composed: true
-      }));
-      this.results = 'Security master key saved and verified. Auto-rotation schedule configured for ' + rotSelect.value + ' days.';
-      keyInput.value = '';
-      this.render();
-    });
-    keySec.append(keyTitle, keyDesc, keyForm);
-
-    root.append(style, badgeRow, auditSec, scanSec, hardenSec, pluginSec, cryptSec, keySec);
-
-    if (this.results) {
-      const out = document.createElement('div');
-      out.className = 'console-output';
-      out.textContent = this.results;
-      root.appendChild(out);
-    }
+      details.textContent = JSON.stringify(report, null, 2);
+    } catch (error) { state.textContent = 'Audit unavailable'; details.textContent = error.message; }
+    finally { root.querySelectorAll('button,input,select').forEach(button => { button.disabled = false; }); }
   }
 }
-customElements.define('security-panel', SecurityPanel);
+if (!customElements.get('tr-security-card')) customElements.define('tr-security-card', SecuritySecurityCard);
+
+class SecurityPanel extends SecuritySecurityCard {}
+if (!customElements.get('security-panel')) customElements.define('security-panel', SecurityPanel);
