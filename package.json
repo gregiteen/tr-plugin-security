@@ -1,7 +1,6 @@
 {
   "name": "tr-plugin-security",
   "version": "0.3.0",
-  "private": true,
   "type": "module",
   "description": "Standalone security suite for Total Recall: static analysis, file and permission hardening schemes, AES-256-GCM encryption tools, and egress audit controls",
   "scripts": {
@@ -12,5 +11,19 @@
     "total-recall-brain": "^3.39.1",
     "jsdom": "^26.1.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "files": [
+    "cli.mjs",
+    "plugin.json",
+    "README.md",
+    "LICENSE",
+    "src/",
+    "!src/**/*.spec.mjs",
+    "skills/",
+    "scripts/",
+    "ui/"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
