@@ -8,7 +8,7 @@
     "build:ui": "node scripts/build-ui.mjs"
   },
   "devDependencies": {
-    "total-recall-brain": "3.40.0",
+    "total-recall-brain": "3.40.1",
     "jsdom": "^26.1.0"
   },
   "license": "MIT",
