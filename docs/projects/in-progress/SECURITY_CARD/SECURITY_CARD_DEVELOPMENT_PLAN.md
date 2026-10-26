@@ -1,0 +1,36 @@
+# SECURITY_CARD — Development Plan
+
+> **Project Prefix**: `SECURITY_CARD`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Antigravity
+> **Date**: 2026-10-25
+> **Audit Reference**: `docs/projects/in-progress/SECURITY_CARD/SECURITY_CARD_AUDIT.md`
+> **PRD Reference**: `docs/projects/in-progress/SECURITY_CARD/SECURITY_CARD_PRD.md`
+> **Architecture Reference**: `docs/projects/in-progress/SECURITY_CARD/SECURITY_CARD_ARCHITECTURE.md`
+
+---
+
+## 1. Overview
+This plan specifies the implementation steps required to tokenize `<tr-security-card>`, implement motion accessibility rules, integrate host dashboard properties, and eliminate all validator warnings in `record.mjs`.
+
+## 2. Work Breakdown
+
+### Phase 1: Tokenization & CSS Refactoring
+- **Task 1.1**: Define the `--face-*` custom property declarations block at `:host`.
+- **Task 1.2**: Replace all 24 raw hex values across the stylesheet with corresponding tokens.
+- **Task 1.3**: Reference `--text-primary` and `--border` in host fallback declarations.
+- **Task 1.4**: Add the `@media (prefers-reduced-motion: reduce)` block to disable transitions.
+
+### Phase 2: Design Documentation & Interface Refinement
+- **Task 2.1**: Update `ui/DESIGN.md` to document the brand token system and usage rules.
+- **Task 2.2**: Ensure all touch targets meet or exceed 44px height requirements.
+- **Task 2.3**: Format audit outputs into structured finding cards and tables.
+
+### Phase 3: Verification & Test Suite
+- **Task 3.1**: Create `test/card-logic.test.mjs` to test card registration and token consistency.
+- **Task 3.2**: Execute `npm test` across the plugin repository.
+- **Task 3.3**: Run `record.mjs` to verify zero errors and zero card warnings.
+
+## 3. Risk Mitigation
+- **Token regression**: Test styling across dark and light host backgrounds.
+- **Layout breakage**: Verify table horizontal scrolling on 320px viewport widths.

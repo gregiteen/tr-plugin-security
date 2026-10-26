@@ -1,0 +1,69 @@
+# SECURITY_CARD — Technical Architecture
+
+> **Project Prefix**: `SECURITY_CARD`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Antigravity
+> **Date**: 2026-10-25
+> **Audit Reference**: `docs/projects/in-progress/SECURITY_CARD/SECURITY_CARD_AUDIT.md`
+> **PRD Reference**: `docs/projects/in-progress/SECURITY_CARD/SECURITY_CARD_PRD.md`
+
+---
+
+## 1. System Overview
+The `<tr-security-card>` custom element serves as the administrative interface for host and fleet security management. It communicates with the host environment using the standard Total Recall plugin host API (`this.host.run(action, args)`).
+
+```mermaid
+flowchart TD
+  Host["Dashboard Host"] --> Card["tr-security-card Custom Element"]
+  Card --> Actions["Action Dispatcher (execute)"]
+  Actions --> HostRun["host.run('machine' | 'fleet' | 'scan' | 'harden')"]
+  HostRun --> AuditCLI["Security Plugin CLI Runtime"]
+  AuditCLI --> Posture["Posture Assessment Engine"]
+  Posture --> Result["Audit Response Object"]
+  Result --> Formatter["Structured Table & Finding Renderer"]
+  Formatter --> ShadowDOM["Shadow DOM Presentation Layer"]
+```
+
+## 2. Component Design & Tokens
+The card defines its own bespoke design token set under `--face-*` custom properties while integrating system tokens:
+
+```css
+:host {
+  --face-bg: #180d11;
+  --face-bg-subtle: #251017;
+  --face-bg-surface: #11070a;
+  --face-border: #f43f5e;
+  --face-border-subtle: rgba(244, 63, 94, 0.28);
+  --face-text: #f1f5f9;
+  --face-text-muted: #fda4af;
+  --face-text-heading: #fecdd3;
+  --face-accent: #f43f5e;
+  --face-accent-hover: rgba(244, 63, 94, 0.22);
+  --face-accent-glow: rgba(244, 63, 94, 0.35);
+  --face-danger: #fb7185;
+  --face-success: #34d399;
+  --face-warning: #fbbf24;
+}
+```
+
+The host tokens `--text-primary` and `--border` are consumed via fallback chains:
+- `color: var(--text-primary, var(--face-text));`
+- `border-color: var(--border, var(--face-border-subtle));`
+
+## 3. Motion & Responsive Constraints
+- Transitions are scoped to background and border-color mutations.
+- `@media (prefers-reduced-motion: reduce)` disables animations and sets transition durations to zero.
+- All interactive controls enforce `min-height: 44px`.
+- Scrollable table containers wrap tabular audit outputs to support narrow mobile screens.
+
+## 4. Error Handling & State Machine
+The component transitions through explicit states:
+- `idle`: Initial ready state with action buttons enabled.
+- `checking`: Controls disabled with aria-busy set to true.
+- `success`: Structured findings and check rows rendered in the findings table.
+- `error`: Actionable error description displayed inside the status bar.
+
+## 5. Security & Trust Boundaries
+- The card face never accepts passwords or private keys.
+- Secret scans redact token values before presentation in the interface.
+- CLI communication traverses the validated host interface without arbitrary shell execution.

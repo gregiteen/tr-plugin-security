@@ -99,6 +99,18 @@ test('scanner reports unsafe source without leaking matched secrets and fails mi
 });
 
 
+test('scanner reports oversized files and skips generated brain data instead of aborting', t => {
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, 'huge.json'), 'x'.repeat(2097153));
+  fs.writeFileSync(path.join(root, 'ok.mjs'), 'eval(input);');
+  const derived = path.join(root, '.agent', 'skills', 'total-recall', 'memory-derived');
+  fs.mkdirSync(derived, { recursive: true });
+  fs.writeFileSync(path.join(derived, 'index.json'), 'eval(x)\n' + 'y'.repeat(3000000));
+  const findings = scanSource(root);
+  assert.ok(findings.some(item => item.rule === 'oversized-file-unscanned' && item.file === 'huge.json'));
+  assert.ok(findings.some(item => item.rule === 'code-evaluation' && item.file === 'ok.mjs'));
+  assert.ok(!findings.some(item => item.file.includes('memory-derived')));
+});
 test('scanner flags dynamic credential bypasses and uninspected linked source', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'security-owner-scan-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

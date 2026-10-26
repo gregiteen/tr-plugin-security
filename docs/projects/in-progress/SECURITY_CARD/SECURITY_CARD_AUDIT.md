@@ -1,0 +1,104 @@
+# SECURITY_CARD — Audit
+
+> **Project Prefix**: `SECURITY_CARD`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Antigravity
+> **Date**: 2026-10-25
+> **Audit Status**: Complete
+> **Audited commit**: `1341933b6b5e36780c3f4270c9f7a06ac3137a74`
+
+---
+
+## Process note
+None. Audit is written first before any subsequent documents or code modifications.
+
+## 1. Scope and method
+- **Request being audited for:** Modernize `tr-security-card` into a 100% tokenized, accessible, bespoke host posture console. Resolve raw CSS hex values, bind dashboard tokens (`--text-primary`, `--border`), and implement `prefers-reduced-motion` compliance.
+- **Repositories / paths in scope:** `/Users/gregoryiteen/github/tr-plugin-security/ui/card.js`, `/Users/gregoryiteen/github/tr-plugin-security/ui/DESIGN.md`, `/Users/gregoryiteen/github/tr-plugin-security/test/`.
+- **Out of scope:** Core security collectors and scanner modules (`src/platforms/`, `src/audit.mjs`).
+- **Audit method:** Full source reading, AST pattern search, CLI execution tests, and `record.mjs` validator analysis.
+
+## 2. Inventory
+| Area | Path | Size | Authored / generated | Tracked in git |
+|---|---|---|---|---|
+| Card Face | `ui/card.js` | 14.8 KB | Authored | Tracked |
+| Design Tokens | `ui/DESIGN.md` | 512 B | Authored | Tracked |
+| Plugin Manifest | `plugin.json` | 9.4 KB | Authored | Tracked |
+| Scanner Core | `src/scanner.mjs` | 11.2 KB | Authored | Tracked |
+| Test Suite | `test/security.test.mjs` | 14.6 KB | Authored | Tracked |
+
+- **Entry points:** `cli.mjs` (CLI command), `ui/card.js` (Web Component `<tr-security-card>`).
+- **Tracked but should not be:** None.
+
+## 3. Runtime surface
+### Routes / commands
+| Route or command | Method | Who can call it | File:line | Notes |
+|---|---|---|---|---|
+| `status` | CLI | Operator / UI | `cli.mjs:20` | Security posture and fleet coverage |
+| `audit` | CLI | Operator / UI | `cli.mjs:20` | Host hardening check run |
+| `scan` | CLI | Operator / UI | `cli.mjs:20` | Secret and credential exposure scan |
+| `harden` | CLI | Operator / UI | `cli.mjs:20` | Automated permission remediation |
+
+### Scheduled jobs and background processes
+Fleet audits operate on operator invocation.
+
+### Environment variables
+None required for UI operations.
+
+## 4. Data and state
+| State | Location | Format | Writer | Personal data? | Deployed / synced? |
+|---|---|---|---|---|---|
+| Posture Reports | `data/security/` | JSON | Collectors | No | Local filesystem only |
+| Scan Findings | Ephemeral | In-memory | Scanner | No | Never persisted |
+
+## 5. Integrations
+| Service | Account / credential | Where the credential comes from | Used at |
+|---|---|---|---|
+| None | N/A | Local operating system audits | System commands |
+
+## 6. Security and privacy
+- **Authentication:** Local CLI and host-mediated execution.
+- **Redaction:** Scanner redacts matched credentials from outputs and transcripts.
+
+## 7. Standing-rule conflicts
+| Rule (source) | Conflict found | Evidence | Finding |
+|---|---|---|---|
+| Design Tokens | 24 raw hex values outside token declarations | `record.mjs` warning | `A-001` |
+| Host Tokens | `--text-primary` and `--border` unreferenced | `record.mjs` warning | `A-002` |
+| Motion Invariant | Missing `prefers-reduced-motion` media queries | `ui/card.js:40` | `A-003` |
+
+## 8. Quality baseline
+- **Host and command:** Mac mini (`darwin-arm64`), `npm test`.
+- **Result:** 28 tests pass, 0 fail.
+- **Record Validator:** 19 passed, 0 failed, 5 warnings (`A-001` through `A-003`).
+
+## 9. Debt and dead code
+The card face has good domain layout (posture verdict, port listener checks, permission hardening) but uses hardcoded hex colors and lacks reduced motion compliance.
+
+## 10. Deploy and operations
+- Shipped as standard Total Recall plugin package via npm (`tr-plugin-security`).
+- Rebuilding card face has zero breaking impact on CLI commands.
+
+## 11. Content and product fit
+Card face represents host hardening and risk posture well; tokenization and motion compliance will elevate it to 100% validator pass.
+
+## 12. Findings register
+| ID | Severity | Finding | Evidence | Impact | Recommendation | Disposition |
+|---|---|---|---|---|---|---|
+| A-001 | P1-high | 24 raw hex values outside token declarations | `record.mjs` | Inconsistent styling | Declare `--face-*` token block | fix in this project |
+| A-002 | P1-high | Unreferenced host tokens `--text-primary` and `--border` | `record.mjs` | Theme integration | Bind host CSS properties | fix in this project |
+| A-003 | P1-high | Missing reduced motion accessibility rules | `record.mjs` | Accessibility failure | Implement `prefers-reduced-motion` | fix in this project |
+
+## 13. Impact on the requested change
+Resolving findings A-001 through A-003 brings `tr-plugin-security` to 100% clean validator status.
+
+## 14. Decisions
+| Question | Recommended default | Answer |
+|---|---|---|
+| Should existing posture views be kept? | Yes, posture verdict and port checks are authentic domain features | Adopted |
+
+## Completion checklist
+- [x] Sections 1–14 filled
+- [x] Baseline tests run before any change (28/28 pass)
+- [x] Every finding has a severity and disposition
+- [x] `Audit Status` set to Complete on audited commit `1341933b6b5e36780c3f4270c9f7a06ac3137a74`
