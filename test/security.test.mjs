@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { run, encryptText, decryptText, auditPlugins, createPowChallenge, verifyPowChallenge, solvePowChallenge, generateCsrfToken, verifyCsrfToken } from '../cli.mjs';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { run, encryptText, decryptText, auditPlugins, createPowChallenge, verifyPowChallenge, solvePowChallenge, generateCsrfToken, verifyCsrfToken, createSiteShield } from '../cli.mjs';
 
 async function capture(args) {
   const original = console.log; const exit = process.exitCode; let output = '';
@@ -39,21 +41,32 @@ test('probe checks actual HTTPS response and missing headers', async () => {
   } finally { globalThis.fetch = original; }
 });
 test('plugin audit inspects explicit installed fixture and refuses manifest pseudo hardening', async t => {
-  const cwd = process.cwd(); const home = process.env.HOME;
+  const cwd = process.cwd();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'security-plugin-fixture-'));
-  t.after(() => { process.chdir(cwd); if (home === undefined) delete process.env.HOME; else process.env.HOME = home; fs.rmSync(root, { recursive: true, force: true }); });
-  const plugin = path.join(root, '.agent/skills/total-recall/plugins/example'); fs.mkdirSync(plugin, { recursive: true });
-  fs.writeFileSync(path.join(plugin, 'plugin.json'), JSON.stringify({ id: 'example', deploy: { access_grants: [] } }));
-  process.chdir(root); process.env.HOME = root;
-  assert.equal(auditPlugins()[0].status, 'vulnerable');
-  assert.throws(() => auditPlugins({ harden: true }));
+  const previousRoot = process.env.TR_PACKAGE_ROOT;
+  t.after(() => {
+    process.chdir(cwd);
+    if (previousRoot === undefined) delete process.env.TR_PACKAGE_ROOT; else process.env.TR_PACKAGE_ROOT = previousRoot;
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const plugin = path.join(root, 'installed/example'); fs.mkdirSync(plugin, { recursive: true });
+  const manifest = { id: 'example', secrets: [{ key: 'FIXTURE_SECRET' }] };
+  fs.writeFileSync(path.join(plugin, 'plugin.json'), JSON.stringify(manifest));
+  fs.mkdirSync(path.join(root, 'src/core'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/core/plugin-loader.mjs'), `export function discoverPlugins() { return ${JSON.stringify([{ id: 'example', manifest, dir: plugin, scope: 'project', valid: true }])} }`);
+  process.env.TR_PACKAGE_ROOT = root;
+  process.chdir(root);
+  assert.equal((await auditPlugins())[0].status, 'vulnerable');
+  await assert.rejects(() => auditPlugins({ harden: true }));
   const { report, exit } = await capture(['plugins']);
   assert.equal(report.status, 'at-risk'); assert.equal(exit, 1);
+  assert.equal(report.plugins[0].path, plugin);
   assert.equal(JSON.parse(fs.readFileSync(path.join(plugin, 'plugin.json'))).auth, undefined);
 });
 test('missing scan target and unsafe credential argv fail closed', async () => {
   assert.equal((await capture(['scan', '/does-not-exist/security-fixture'])).exit, 1);
   assert.equal((await capture(['encrypt', '--passphrase', 'example-only'])).exit, 1);
+  assert.equal((await capture(['decrypt', 'fixture-only-payload'])).exit, 1);
   assert.equal((await capture(['secure-all', '--apply'])).exit, 1);
 });
 test('ambient master key cannot bypass an unavailable auth plugin', async t => {
@@ -75,7 +88,7 @@ test('signing uses auth owner, binds CSRF to a session and rejects tampered chal
   const previous = process.env.TR_PACKAGE_ROOT;
   t.after(() => { if (previous === undefined) delete process.env.TR_PACKAGE_ROOT; else process.env.TR_PACKAGE_ROOT = previous; fs.rmSync(root, { recursive: true, force: true }); });
   fs.mkdirSync(path.join(root, 'src/core'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'src/core/plugin-runtime.mjs'), `export async function loadPluginModule(id, name) { if (id !== 'auth' || name !== 'secrets-store') throw new Error('wrong owner'); return { defaultBrainDir: () => 'fixture-brain', getSecret: async () => ({ found: true, value: 'fixture-only-signing-key-123456789012345678' }) }; }`);
+  fs.writeFileSync(path.join(root, 'src/core/plugin-runtime.mjs'), `export async function loadPluginModule(id, name) { if (id !== 'auth') throw new Error('wrong owner'); if (name === 'host-secrets-store') return { hostSecretsBrainDir: () => 'fixture-brain' }; if (name !== 'secrets-store') throw new Error('wrong store'); return { getSecret: async (brain) => { if (brain !== 'fixture-brain') throw new Error('wrong brain'); return { found: true, value: 'fixture-only-signing-key-123456789012345678' }; } }; }`);
   process.env.TR_PACKAGE_ROOT = root;
   const puzzle = await createPowChallenge(1);
   const solution = solvePowChallenge(puzzle.salt, puzzle.difficulty);
@@ -86,4 +99,64 @@ test('signing uses auth owner, binds CSRF to a session and rejects tampered chal
   assert.equal(await verifyCsrfToken(token, 'session-one'), true);
   assert.equal(await verifyCsrfToken(token, 'session-two'), false);
   assert.equal(await verifyCsrfToken(token, ''), false);
+
+  let effects = 0;
+  let shield;
+  const server = createServer((req, res) => shield(req, res, () => { effects++; res.end('application effect'); }));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  shield = await createSiteShield({
+    origin, difficulty: 1, maxRequests: 12,
+    getSessionId: req => ({ 'session=one': 'one', 'session=two': 'two' })[req.headers.cookie] ?? null,
+    getBotSignals: req => ({ honeypot: req.headers['x-fixture-honeypot'] }),
+  });
+  const submit = (headers = {}, pathname = '/submit') => fetch(origin + pathname, { method: 'POST', headers });
+  const rejected = await submit({ cookie: 'session=one' });
+  assert.equal(rejected.status, 403);
+  assert.equal(rejected.headers.get('x-frame-options'), 'DENY');
+  assert.match(rejected.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  assert.equal(rejected.headers.get('strict-transport-security'), 'max-age=31536000');
+  const csrf = await fetch(origin + '/_security/csrf', { headers: { cookie: 'session=one' } });
+  assert.equal(csrf.status, 200);
+  assert.equal(csrf.headers.get('cache-control'), 'no-store');
+  const { token: boundToken } = await csrf.json();
+  assert.equal((await submit({ cookie: 'session=two', 'x-csrf-token': boundToken })).status, 403);
+  assert.equal((await submit({ cookie: 'session=one', 'x-csrf-token': boundToken, origin: 'https://foreign.test' })).status, 403);
+  assert.equal((await submit({ cookie: 'session=one', 'x-csrf-token': boundToken })).status, 200);
+  const blocked = await submit({ 'x-fixture-honeypot': 'filled' });
+  assert.equal(blocked.status, 403);
+  assert.match((await blocked.json()).error, /Automated/);
+  const challenged = await submit();
+  assert.equal(challenged.status, 403);
+  const { challenge } = await challenged.json();
+  const nonce = solvePowChallenge(challenge.salt, challenge.difficulty).nonce;
+  const proof = [challenge.salt, challenge.difficulty, challenge.expires, challenge.signature, nonce].join(':');
+  assert.equal((await submit({ 'x-tr-proof': proof }, '/different')).status, 403);
+  const outcomes = await Promise.all([submit({ 'x-tr-proof': proof }), submit({ 'x-tr-proof': proof })]);
+  assert.deepEqual(outcomes.map(response => response.status).sort(), [200, 403]);
+  assert.equal(effects, 2);
+  assert.equal((await submit()).status, 403);
+  assert.equal((await submit()).status, 403);
+  const limited = await submit();
+  assert.equal(limited.status, 429);
+  assert.ok(Number(limited.headers.get('retry-after')) > 0);
+});
+
+test('site-audit cannot pass a bad header or unavailable response and redacts invalid URLs', async () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response(null, { status: 200, headers: { 'strict-transport-security': 'max-age=0' } }); };
+  try {
+    const bad = await capture(['site-audit', 'https://site.example.test']);
+    assert.equal(bad.exit, 1);
+    assert.equal(bad.report.status, 'review-required');
+    assert.equal(bad.report.checks.find(item => item.name.includes('Strict-Transport')).status, 'FAIL');
+    const invalid = await capture(['site-audit', 'https://fixture:secret-canary@site.example.test']);
+    assert.equal(invalid.exit, 1);
+    assert.equal(invalid.report.target, null);
+    assert.equal(JSON.stringify(invalid.report).includes('secret-canary'), false);
+    assert.equal(calls, 1);
+  } finally { globalThis.fetch = original; }
 });

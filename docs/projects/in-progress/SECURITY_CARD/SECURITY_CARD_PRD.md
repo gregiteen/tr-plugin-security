@@ -59,3 +59,9 @@ The current security card face functions effectively but generates validator war
 - Eradicate legacy copied template markup including metric strips, terminal deck readouts, and card layout wrappers.
 - Prohibit simulated metrics or synthetic interval timers; all values must derive from authentic host execution channels.
 - Enforce full design token integration declared in the design specification.
+
+## Security CLI, scanning and website enforcement — 2026-11-05
+
+**SE-R1.** Audit the effective installed registry with real per-plugin evidence for permissions, secrets and source coverage. Machine and fleet CLI outputs must distinguish safe, at risk, incomplete and unavailable. Hardening requires an explicit apply effect, and must re-probe the affected target.
+
+**SE-R2.** The website suite requires real proof-of-work, bot and rate controls, security headers, session-bound CSRF and measured audit scoring. Verify these through an installed server and CLI before advertising shield readiness or activating related card controls.

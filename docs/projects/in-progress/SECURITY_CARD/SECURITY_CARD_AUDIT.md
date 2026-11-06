@@ -5,7 +5,7 @@
 > **Author**: Antigravity
 > **Date**: 2026-10-25
 > **Audit Status**: Complete
-> **Audited commit**: `1341933b6b5e36780c3f4270c9f7a06ac3137a74`
+> **Audited commit**: 1341933b6b5e36780c3f4270c9f7a06ac3137a74
 
 ---
 
@@ -102,3 +102,13 @@ Resolving findings A-001 through A-003 brings `tr-plugin-security` to 100% clean
 - [x] Baseline tests run before any change (28/28 pass)
 - [x] Every finding has a severity and disposition
 - [x] `Audit Status` set to Complete on audited commit `1341933b6b5e36780c3f4270c9f7a06ac3137a74`
+
+## Security CLI, scanning and website enforcement — 2026-11-05
+
+Current Mac mini baseline from a disposable copy of the working source (base `a5d3a15` with local changes) and already installed dependencies. `npm test` exited 0. 30 Node tests passed. Installed-host, hardware and provider receipts remain separate.
+
+**SE-B01 (P1)**. `cli.mjs:385–401` enumerates legacy project/global plugin directories instead of the host's effective active registry. `cli.mjs:404–448` scans source and checks declarations. A manifest grant or path scan does not enforce session scopes or prove coverage of the installed fleet. Source scan findings must stay separate from active remediation and live machine posture.
+
+**SE-B02 (P1)**. `site-shield` prints middleware from `cli.mjs:345–374,566–574`. The generated fragment requires Helmet in the target app and configures headers. It does not wire the existing challenge and CSRF helpers, bot mitigation or rate limiting into live routes. There is no declared independent capability. The CLI web audit grades observed response headers, and its command must distinguish a low score or target error from a successful protection check.
+
+Reviewed [Helmet's header middleware](https://helmet.js.org/) and [OWASP CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) on November 5.

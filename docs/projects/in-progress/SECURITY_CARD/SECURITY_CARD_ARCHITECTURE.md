@@ -67,3 +67,7 @@ The component transitions through explicit states:
 - The card face never accepts passwords or private keys.
 - Secret scans redact token values before presentation in the interface.
 - CLI communication traverses the validated host interface without arbitrary shell execution.
+
+## Security CLI, scanning and website enforcement — 2026-11-05
+
+Use the generic installed-plugin registry to enumerate targets, Auth to resolve scoped signing material and the mesh to run authorized collectors. Separate read-only assessment from confirmed hardening. Extract composable server middleware with explicit dependency and credential injection only if it is verified as a standalone artifact. Feed the card typed coverage and enforcement results from the same paths.

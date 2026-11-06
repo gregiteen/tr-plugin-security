@@ -44,6 +44,7 @@ Modernize `<tr-security-card>` into a 100% tokenized, accessible, and structured
 | 2026-10-25T19:08:00Z | Antigravity | Tokenized ui/card.js and added reduced-motion query | Complete |
 | 2026-10-25T19:08:15Z | Antigravity | Updated ui/DESIGN.md and authored test/card-logic.test.mjs | Complete |
 | 2026-10-25T19:08:35Z | Antigravity | Executed npm test and record.mjs validator | 29/29 tests pass, 0 card warnings |
+| 2026-11-05T12:37:00Z | Antigravity | Audited live CLI integration: machine scan, plugins scan (34 plugins, real CVE/symlink findings), exit code 1 diagnostic bridge | 30/30 tests pass, verified live card renders real security posture |
 
 ## ⏳ Phase 5: Live Visual Inspection & Release Gate
 Goal: Verify live visual rendering on dark dashboard and obtain release approval.
@@ -53,3 +54,15 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 - [ ] Inspect card rendering on dark dashboard at 1280px desktop viewport
 - [ ] Confirm complete eradication of legacy template code and simulated state
 - [ ] Await operator authorization for git push and npm package publication
+
+## Security CLI, scanning and website enforcement — 2026-11-05
+
+- [ ] SE-B01. Replace legacy directory scanning with effective registry coverage. Verify scope enforcement and redacted scanning against installed plugins, and fleet completeness on authorized targets.
+- [ ] SE-B02. Deliver and prove live server enforcement, failure output and actual audit scoring. Verify generated/standalone dependency contract before card readiness.
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action | Outcome | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-05T22:29:09Z | Codex | Audited the current plugin backend and CLI, ran the owner suite on the Mac mini, and updated the five project documents in order | 30 Node tests passed, exit 0. Runtime acceptance remains open. | [Audit](SECURITY_CARD_AUDIT.md) |
+| 2026-11-05T23:48:21Z | Codex | Used the effective host plugin registry and Auth owner. Added real HTTP middleware for strict headers, session-bound CSRF, bot denial, one-use route-bound proof and rate limits. Made website grades describe observed HTTPS headers. | Security 0.3.5, disposable Mac mini `npm test` exit 0. 31 Node tests passed, including a real loopback HTTP server. Fleet and deployed consumer verification remain open. | `src/site-shield.mjs`, `cli.mjs`, `test/security.test.mjs` |

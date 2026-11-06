@@ -34,3 +34,9 @@ This plan specifies the implementation steps required to tokenize `<tr-security-
 ## 3. Risk Mitigation
 - **Token regression**: Test styling across dark and light host backgrounds.
 - **Layout breakage**: Verify table horizontal scrolling on 320px viewport widths.
+
+## Security CLI, scanning and website enforcement — 2026-11-05
+
+1. Prove registry coverage, redaction, credential scope and failure exits through the installed CLI. Add negative cases for missing paths, unavailable peers and runtime denial.
+2. Run isolated web acceptance against real loopback routes. Check enforced headers, challenge replay/tamper, CSRF session mismatch, rate limits, bot paths and scoring/error results. Verify configured test-machine adapters before claiming fleet coverage.
+3. Reconcile package/consumer contract, README and card capabilities from the measured result.
