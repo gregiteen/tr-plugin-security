@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "runId": "c6307512-4ba4-4f74-8a1b-493dcfc5cc93",
   "mode": "update",
-  "phase": "generating",
+  "phase": "planning",
   "startedAt": "2026-11-06T05:05:59.438Z",
   "language": "en",
   "languageChanged": false,
   "requiredRewritePages": [],
   "initialPages": [],
-  "sourceFingerprint": "sha256:013029f7b60c5e305df7cc836afaffbedf1fcb8fa62154484ec53808aeb64f3e",
-  "targetGitHead": "5fbc5ab1ee74da8f16aaff760ca71ec064c07f4a",
+  "sourceFingerprint": "sha256:4a768c07fa41c57c9d3d48f8d7bc0a40b10b122cf09f37aeeba493b4e35bab75",
+  "targetGitHead": "d06a4af39f8be43197afcec999cb387068420d74",
   "actor": {
     "producerActor": "openwiki/0.7.3",
     "metadataModel": "deepseek/deepseek-chat"
@@ -24,107 +24,5 @@
   "beforeContentSnapshot": "fcc772c3f9b4ade7d21f107a82498e7cff43cbab5f6ca67325eb126b387a806b",
   "preparedWiki": {
     "generatedProvenance": []
-  },
-  "plan": {
-    "pages": [
-      {
-        "id": "04c3ecbd-6cab-4212-94c9-1564bcae8792",
-        "path": "/openwiki/architecture/overview.md",
-        "title": "Architecture Overview",
-        "purpose": "Describe the high-level architecture of the repository.",
-        "seedPaths": [
-          "AGENTS.md",
-          "CLAUDE.md",
-          "src/"
-        ],
-        "relatedPages": [
-          "/openwiki/integrations/overview.md",
-          "/openwiki/workflows/overview.md"
-        ],
-        "instructions": [],
-        "status": "complete",
-        "completedBy": "openwiki/0.7.3"
-      },
-      {
-        "id": "0169ec7f-7360-44b8-b222-cd342af2714a",
-        "path": "/openwiki/integrations/overview.md",
-        "title": "Integrations Overview",
-        "purpose": "Detail the integrations with external systems and dependencies.",
-        "seedPaths": [
-          "package.json",
-          "plugin.json"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/overview.md",
-          "/openwiki/operations/overview.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "4614698a-56ac-472b-8596-290ee480547e",
-        "path": "/openwiki/operations/overview.md",
-        "title": "Operations Overview",
-        "purpose": "Explain the operational aspects and deployment processes of the repository.",
-        "seedPaths": [
-          ".env.example",
-          "scripts/"
-        ],
-        "relatedPages": [
-          "/openwiki/integrations/overview.md",
-          "/openwiki/testing/overview.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "aa5b252e-a883-46d5-a885-a9b020f393b5",
-        "path": "/openwiki/testing/overview.md",
-        "title": "Testing Overview",
-        "purpose": "Document the testing strategy and frameworks used in the repository.",
-        "seedPaths": [
-          "test/"
-        ],
-        "relatedPages": [
-          "/openwiki/operations/overview.md",
-          "/openwiki/workflows/overview.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "f86ec0d0-fc17-4737-9988-c679dfca31e1",
-        "path": "/openwiki/workflows/overview.md",
-        "title": "Workflows Overview",
-        "purpose": "Outline the key workflows and processes implemented in the repository.",
-        "seedPaths": [
-          "cli.mjs",
-          "scripts/"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/overview.md",
-          "/openwiki/testing/overview.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "473f81df-5b32-42e8-82a3-9dc4d347b971",
-        "path": "/openwiki/quickstart.md",
-        "title": "Quickstart",
-        "purpose": "Provide a concise introduction and navigation guide to the OpenWiki documentation.",
-        "seedPaths": [
-          "INSTRUCTIONS.md",
-          "README.md"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/overview.md",
-          "/openwiki/workflows/overview.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      }
-    ],
-    "deletePages": []
   }
 }
