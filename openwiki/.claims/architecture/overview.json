@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8033e776845ca40f67468bf68ba519c450bfee76d05f760084a036331f08859f",
+  "claims": [
+    {
+      "id": "claim_ccceaad687de48b49924ecca0a9e395c",
+      "statement": "The `devices.mjs` file defines structured security checks tailored for different device types, including iOS, Android, ChromeOS, and Windows.",
+      "evidence": [
+        {
+          "resource": "repo://src/devices.mjs",
+          "version": "repo-file-v1:sha256:eb998c3174e1bc2af0eade2ee647135bd3a2a3c3d589c6d3126f40f9a946707e"
+        }
+      ]
+    },
+    {
+      "id": "claim_75fdd9e1c95745118e63908f324c0809",
+      "statement": "The `machines.mjs` file provides mechanisms to audit and secure machines across platforms like Darwin, Linux, Windows, and Android.",
+      "evidence": [
+        {
+          "resource": "repo://src/machines.mjs",
+          "version": "repo-file-v1:sha256:38f3d9b91d6b4748fc835de9dd5c5d330d0dcfec52aa854f148334e637c74733"
+        }
+      ]
+    },
+    {
+      "id": "claim_531ed4b3d7924a03961c2fe772f3a100",
+      "statement": "The `devices.mjs` and `machines.mjs` files work in tandem, with `devices.mjs` focusing on device-specific security checks and `machines.mjs` handling broader machine-level auditing and security configurations.",
+      "evidence": [
+        {
+          "resource": "repo://src/devices.mjs",
+          "version": "repo-file-v1:sha256:eb998c3174e1bc2af0eade2ee647135bd3a2a3c3d589c6d3126f40f9a946707e"
+        },
+        {
+          "resource": "repo://src/machines.mjs",
+          "version": "repo-file-v1:sha256:38f3d9b91d6b4748fc835de9dd5c5d330d0dcfec52aa854f148334e637c74733"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-06T05:05:59.438Z"
+  }
+}
