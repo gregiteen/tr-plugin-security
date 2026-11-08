@@ -71,3 +71,5 @@ The component transitions through explicit states:
 ## Security CLI, scanning and website enforcement — 2026-11-05
 
 Use the generic installed-plugin registry to enumerate targets, Auth to resolve scoped signing material and the mesh to run authorized collectors. Separate read-only assessment from confirmed hardening. Extract composable server middleware with explicit dependency and credential injection only if it is verified as a standalone artifact. Feed the card typed coverage and enforcement results from the same paths.
+
+The Security Home supersedes the card and its generated panel. Its native element requests only `status --json` on mount through the dashboard command bridge. It projects named platform, declared mode and count fields. Explicit operator controls call the existing CLI handlers and show safe summaries. Treat failing CLI exits with structured reports as evidence of risk or incomplete coverage. Reserve generic error states for requests without usable evidence. Browser-private commands are excluded by manifest metadata. The read-only Network entry rejects the Machine permission-apply flag before collection.

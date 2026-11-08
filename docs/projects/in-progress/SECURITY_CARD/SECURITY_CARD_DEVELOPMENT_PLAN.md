@@ -40,3 +40,6 @@ This plan specifies the implementation steps required to tokenize `<tr-security-
 1. Prove registry coverage, redaction, credential scope and failure exits through the installed CLI. Add negative cases for missing paths, unavailable peers and runtime denial.
 2. Run isolated web acceptance against real loopback routes. Check enforced headers, challenge replay/tamper, CSRF session mismatch, rate limits, bot paths and scoring/error results. Verify configured test-machine adapters before claiming fleet coverage.
 3. Reconcile package/consumer contract, README and card capabilities from the measured result.
+
+4. SE-H01. Inventory the twenty CLI operations and patch the Network effect boundary. Replace the retired card and generated panel with a hand-authored native Home. Confirm passive load calls only status and malformed or private fields stay out of the browser projection.
+5. SE-H02. Write root design tokens and independent SSSS blocks for evidence, host and network, mesh, devices, source, SSH repair, website headers, and private tools. Check manifest, actual CLI field shape, SSSS validator and package dry run on the Mini. Leave fleet probes and privileged commands outside passive and test paths.

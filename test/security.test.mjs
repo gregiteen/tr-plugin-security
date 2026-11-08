@@ -18,7 +18,16 @@ test('status lists machine and fleet functionality without credential or health 
   const { report } = await capture(['status']);
   assert.ok(report.active_suite.includes('machine'));
   assert.ok(report.active_suite.includes('fleet'));
+  assert.ok(report.active_suite.includes('network'));
+  assert.equal(report.host_platform, process.platform);
   assert.equal(report.master_key_state, 'not-checked; use token status');
+});
+test('read-only Network rejects permission repair before collecting evidence', async () => {
+  const { report, exit } = await capture(['network', '--apply-permissions']);
+  assert.equal(exit, 1);
+  assert.equal(report.status, 'failed');
+  assert.match(report.error, /read-only/);
+  assert.equal(report.remediation, undefined);
 });
 test('authenticated encryption rejects tampering and wrong passphrases', () => {
   const encrypted = encryptText('fixture-only-payload', 'fixture-only-key-material-123456789');
