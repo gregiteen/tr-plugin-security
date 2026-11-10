@@ -6,6 +6,12 @@ tags: [security, architecture, devices, machines]
 verified:
   - by: openwiki/0.7.3
     at: 2026-11-06T05:05:59.438Z
+sources:
+  - id: openwiki-source-f93961589de2c95f9703fca7
+    resource: repo://src/devices.mjs
+  - id: openwiki-source-7fc8820eea65179a51b6afbb
+    resource: repo://src/machines.mjs
+generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:59.438Z" }
 ---
 
 ## Architecture Overview
