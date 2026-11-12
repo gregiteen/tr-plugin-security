@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
-    "total-recall-brain": "3.44.0"
+    "total-recall-brain": "3.45.0"
   },
   "license": "MIT",
   "files": [

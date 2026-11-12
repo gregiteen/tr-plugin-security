@@ -3,13 +3,13 @@ type: guide
 title: Quickstart
 description: A step-by-step guide to onboarding and navigating the OpenWiki hierarchy.
 tags: [onboarding, guide, OpenWiki]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-06T05:05:59.438Z
 sources:
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
 generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:59.438Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-10T02:49:52.522Z
 ---
 
 # Quickstart

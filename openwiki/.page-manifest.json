@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/architecture/overview.md": {
-      "pageVersion": "sha256:f1135ea78d9d05511e10d401451d55e593826441f912c5d04f590ba44adc3308",
+      "pageVersion": "sha256:f593fe328555e02ab4f11dba33440801abf1111c896bd296f43aa7fa4b6e1026",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "c6307512-4ba4-4f74-8a1b-493dcfc5cc93",
-      "gitHead": "740c43a1a00de07c0b830eb2f8cfc629279bad23",
-      "sourceFingerprint": "sha256:bcfff9aa9ec1e96cabe79a18a4797d0fee8e5381561b1dc52f0f66823679753a"
+      "completedRunId": "98ec0486-9c11-47f5-b84a-4cfbdd343a21",
+      "gitHead": "5f69cec986c018f78f80ec308136e4ccfa127567",
+      "sourceFingerprint": "sha256:ae228cc2a367b0f079f9e2987ddd1be7a3dcdf56b4f6f84b14743d0d913c80e3"
     },
     "/openwiki/quickstart.md": {
-      "pageVersion": "sha256:5cf72c5011fcae3a83e267a70b22eb85ecbf97077de52836b95eea2250b8337e",
+      "pageVersion": "sha256:b15cb29cd27ab72eed422a54253e95edeb07a9547c8ffa9b4c319c05fd78327e",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "c6307512-4ba4-4f74-8a1b-493dcfc5cc93",
-      "gitHead": "740c43a1a00de07c0b830eb2f8cfc629279bad23",
-      "sourceFingerprint": "sha256:bcfff9aa9ec1e96cabe79a18a4797d0fee8e5381561b1dc52f0f66823679753a"
+      "completedRunId": "98ec0486-9c11-47f5-b84a-4cfbdd343a21",
+      "gitHead": "5f69cec986c018f78f80ec308136e4ccfa127567",
+      "sourceFingerprint": "sha256:ae228cc2a367b0f079f9e2987ddd1be7a3dcdf56b4f6f84b14743d0d913c80e3"
     }
   }
 }
