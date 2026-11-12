@@ -65,3 +65,13 @@ The current security card face functions effectively but generates validator war
 **SE-R1.** Audit the effective installed registry with real per-plugin evidence for permissions, secrets and source coverage. Machine and fleet CLI outputs must distinguish safe, at risk, incomplete and unavailable. Hardening requires an explicit apply effect, and must re-probe the affected target.
 
 **SE-R2.** The website suite requires real proof-of-work, bot and rate controls, security headers, session-bound CSRF and measured audit scoring. Verify these through an installed server and CLI before advertising shield readiness or activating related card controls.
+
+**SE-R3.** Replace the retired card with a native Security Home and owner DESIGN.md. On opening, show the local runtime platform and available evidence modes from a metadata-only status call. Require deliberate actions for authorized assessments and explicit confirmation for local permission changes. Render aggregate results and named check states without exposing raw reports, credentials, challenge material, host identifiers or file paths.
+
+**SE-R4.** Package intent-grouped SSSS blocks covering every declared CLI operation. Bind only verified non-sensitive fields. Describe terminal-only workflows without publishing private data or browser execution controls. Use the bundled Auth integration for dashboard session verification.
+
+## Focused operator blocks — 2026-11-08
+
+Make the five assessment actions work by click and Enter inside the existing sandbox, preserving input validation and the permission repair confirmation.
+
+Cover routine operator workflows with owner-authored blocks, including machine posture, network and SSH, plugin findings, encryption and evidence. Each block must identify actual operations or output fields and explain the operator's next step.
