@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "runId": "ac749582-9426-4d7f-9ead-96d7e63d15a7",
+  "mode": "update",
+  "phase": "generating",
+  "startedAt": "2026-11-12T20:59:19.487Z",
+  "language": "en",
+  "languageChanged": false,
+  "requiredRewritePages": [],
+  "initialPages": [
+    "/openwiki/architecture/overview.md",
+    "/openwiki/quickstart.md"
+  ],
+  "sourceFingerprint": "sha256:a3598e8d9bf85716efccbacbe4499549216547fe1abd98da756c74e5383c60cb",
+  "targetGitHead": "0559e7204007f039d871f5011e2a9fc68b98b3a5",
+  "actor": {
+    "producerActor": "openwiki/0.7.3",
+    "metadataModel": "deepseek/deepseek-chat"
+  },
+  "previousLastUpdate": {
+    "updatedAt": "2026-11-10T18:08:10.529Z",
+    "command": "update",
+    "gitHead": "5f69cec986c018f78f80ec308136e4ccfa127567",
+    "model": "deepseek/deepseek-chat",
+    "status": "complete",
+    "language": "en"
+  },
+  "baseGitHead": "5f69cec986c018f78f80ec308136e4ccfa127567",
+  "beforeContentSnapshot": "afd95285e731207b06dd657c1223854ba3fd27be15074ef8dc7ca646c57b1ea1",
+  "preparedWiki": {
+    "generatedProvenance": [
+      {
+        "page": "/openwiki/architecture/overview.md",
+        "bodyHash": "5d7bb960ecd8917e26674e6490b216d8944713207d45df0bdedfe4647a157b26",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-06T05:05:59.438Z"
+        }
+      },
+      {
+        "page": "/openwiki/quickstart.md",
+        "bodyHash": "fe88a86e4c38726a2ff84895b926c3bbcfaff09560b593556404c1f2d19a2360",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-06T05:05:59.438Z"
+        }
+      }
+    ]
+  },
+  "plan": {
+    "pages": [
+      {
+        "id": "96da6bb5-16d3-4b9e-a8ea-0905f48517d6",
+        "path": "/openwiki/architecture/devices.md",
+        "title": "Devices Component",
+        "purpose": "Document the device detection and management functionality.",
+        "seedPaths": [
+          "src/devices.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/machines.md",
+          "/openwiki/architecture/scanner.md"
+        ],
+        "instructions": [],
+        "status": "skipped"
+      },
+      {
+        "id": "c86f8dd9-0ddf-4650-b006-38269221ff25",
+        "path": "/openwiki/architecture/machines.md",
+        "title": "Machines Component",
+        "purpose": "Document the machine-specific configurations and management.",
+        "seedPaths": [
+          "src/machines.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/devices.md",
+          "/openwiki/architecture/scanner.md"
+        ],
+        "instructions": [],
+        "status": "skipped"
+      },
+      {
+        "id": "a80fcb76-31c2-4455-84c5-b7ce3f11b99b",
+        "path": "/openwiki/architecture/scanner.md",
+        "title": "Scanner Component",
+        "purpose": "Document the scanning functionality.",
+        "seedPaths": [
+          "src/scanner.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/devices.md",
+          "/openwiki/architecture/machines.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "07b4716c-63d9-4dfe-bc8d-2be1150ad168",
+        "path": "/openwiki/architecture/site-shield.md",
+        "title": "Site Shield Component",
+        "purpose": "Document the security features provided by the site shield.",
+        "seedPaths": [
+          "src/site-shield.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/devices.md",
+          "/openwiki/architecture/windows.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "87363291-a366-419c-a9ed-8a945e2250c9",
+        "path": "/openwiki/architecture/windows.md",
+        "title": "Windows Component",
+        "purpose": "Document the window-specific operations.",
+        "seedPaths": [
+          "src/windows.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/devices.md",
+          "/openwiki/architecture/site-shield.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "5985ca32-1d72-43ca-a987-8420e70abcfb",
+        "path": "/openwiki/testing/overview.md",
+        "title": "Testing Overview",
+        "purpose": "Outline the testing procedures and tools used in the repository.",
+        "seedPaths": [
+          "package.json",
+          "test/"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/overview.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "de84f25e-5037-457f-9990-c818e7a3da3a",
+        "path": "/openwiki/workflows/common.md",
+        "title": "Common Workflows",
+        "purpose": "Outline the most common workflows in the repository.",
+        "seedPaths": [
+          "scripts/",
+          "src/"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/overview.md",
+          "/openwiki/testing/overview.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "78c2b5cf-229c-4a6c-bafe-f546f5d7164e",
+        "path": "/openwiki/quickstart.md",
+        "title": "Quickstart",
+        "purpose": "Guide users to navigate the repository's documentation and understand its structure.",
+        "seedPaths": [
+          "README.md",
+          "openwiki/quickstart.md",
+          "package.json"
+        ],
+        "relatedPages": [
+          "/openwiki/README.md",
+          "/openwiki/architecture/overview.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      }
+    ],
+    "deletePages": []
+  }
+}
