@@ -11,8 +11,8 @@
     "/openwiki/architecture/overview.md",
     "/openwiki/quickstart.md"
   ],
-  "sourceFingerprint": "sha256:a3598e8d9bf85716efccbacbe4499549216547fe1abd98da756c74e5383c60cb",
-  "targetGitHead": "0559e7204007f039d871f5011e2a9fc68b98b3a5",
+  "sourceFingerprint": "sha256:09dcfe039460d704f9c7fac076c4cfde6e8b9c4f570102ea27d871f0ef84f680",
+  "targetGitHead": "79067276c3764a413547d6ae79981061b87a74a1",
   "actor": {
     "producerActor": "openwiki/0.7.3",
     "metadataModel": "deepseek/deepseek-chat"
@@ -50,124 +50,87 @@
   "plan": {
     "pages": [
       {
-        "id": "96da6bb5-16d3-4b9e-a8ea-0905f48517d6",
-        "path": "/openwiki/architecture/devices.md",
-        "title": "Devices Component",
-        "purpose": "Document the device detection and management functionality.",
+        "id": "41bcf91b-3c24-4964-873f-97b5804231fa",
+        "path": "/openwiki/architecture/overview.md",
+        "title": "Architecture Overview",
+        "purpose": "High-level overview of the system architecture, including major components and their interactions.",
         "seedPaths": [
-          "src/devices.mjs"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/machines.md",
-          "/openwiki/architecture/scanner.md"
-        ],
-        "instructions": [],
-        "status": "skipped"
-      },
-      {
-        "id": "c86f8dd9-0ddf-4650-b006-38269221ff25",
-        "path": "/openwiki/architecture/machines.md",
-        "title": "Machines Component",
-        "purpose": "Document the machine-specific configurations and management.",
-        "seedPaths": [
+          "DESIGN.md",
+          "src/devices.mjs",
           "src/machines.mjs"
         ],
         "relatedPages": [
-          "/openwiki/architecture/devices.md",
-          "/openwiki/architecture/scanner.md"
+          "/openwiki/concepts/devices.md",
+          "/openwiki/testing/security.md",
+          "/openwiki/workflows/scanning.md"
         ],
         "instructions": [],
         "status": "skipped"
       },
       {
-        "id": "a80fcb76-31c2-4455-84c5-b7ce3f11b99b",
-        "path": "/openwiki/architecture/scanner.md",
-        "title": "Scanner Component",
-        "purpose": "Document the scanning functionality.",
+        "id": "9a535efe-2206-4a02-99ff-e1a0d537380d",
+        "path": "/openwiki/concepts/devices.md",
+        "title": "Devices",
+        "purpose": "Documentation of device-related concepts and functionality, including device management and interactions.",
         "seedPaths": [
-          "src/scanner.mjs"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/devices.md",
-          "/openwiki/architecture/machines.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "07b4716c-63d9-4dfe-bc8d-2be1150ad168",
-        "path": "/openwiki/architecture/site-shield.md",
-        "title": "Site Shield Component",
-        "purpose": "Document the security features provided by the site shield.",
-        "seedPaths": [
-          "src/site-shield.mjs"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/devices.md",
-          "/openwiki/architecture/windows.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "87363291-a366-419c-a9ed-8a945e2250c9",
-        "path": "/openwiki/architecture/windows.md",
-        "title": "Windows Component",
-        "purpose": "Document the window-specific operations.",
-        "seedPaths": [
-          "src/windows.mjs"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/devices.md",
-          "/openwiki/architecture/site-shield.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "5985ca32-1d72-43ca-a987-8420e70abcfb",
-        "path": "/openwiki/testing/overview.md",
-        "title": "Testing Overview",
-        "purpose": "Outline the testing procedures and tools used in the repository.",
-        "seedPaths": [
-          "package.json",
-          "test/"
-        ],
-        "relatedPages": [
-          "/openwiki/architecture/overview.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "de84f25e-5037-457f-9990-c818e7a3da3a",
-        "path": "/openwiki/workflows/common.md",
-        "title": "Common Workflows",
-        "purpose": "Outline the most common workflows in the repository.",
-        "seedPaths": [
-          "scripts/",
-          "src/"
+          "src/devices.mjs",
+          "test/devices.test.mjs"
         ],
         "relatedPages": [
           "/openwiki/architecture/overview.md",
-          "/openwiki/testing/overview.md"
+          "/openwiki/testing/devices.md",
+          "/openwiki/workflows/scanning.md"
         ],
         "instructions": [],
         "status": "pending"
       },
       {
-        "id": "78c2b5cf-229c-4a6c-bafe-f546f5d7164e",
-        "path": "/openwiki/quickstart.md",
-        "title": "Quickstart",
-        "purpose": "Guide users to navigate the repository's documentation and understand its structure.",
+        "id": "4f7e5886-e2e5-48cc-89b3-44828030dbac",
+        "path": "/openwiki/testing/security.md",
+        "title": "Security Testing",
+        "purpose": "Overview of security testing procedures and tools used in the repository.",
         "seedPaths": [
-          "README.md",
-          "openwiki/quickstart.md",
-          "package.json"
+          "src/site-shield.mjs",
+          "test/security.test.mjs"
         ],
         "relatedPages": [
-          "/openwiki/README.md",
-          "/openwiki/architecture/overview.md"
+          "/openwiki/architecture/overview.md",
+          "/openwiki/concepts/devices.md",
+          "/openwiki/workflows/scanning.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "d84c0d19-ff18-4c89-b152-0729b251ddb2",
+        "path": "/openwiki/workflows/scanning.md",
+        "title": "Scanning Workflow",
+        "purpose": "Detailed description of the scanning process, including steps, inputs, and outputs.",
+        "seedPaths": [
+          "src/scanner.mjs",
+          "test/security.test.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/overview.md",
+          "/openwiki/concepts/devices.md",
+          "/openwiki/testing/security.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "c3e6144b-1646-422c-acce-5cb9928dd98a",
+        "path": "/openwiki/quickstart.md",
+        "title": "Quickstart",
+        "purpose": "A guide to quickly understand the repository structure and navigate the OpenWiki documentation.",
+        "seedPaths": [
+          "DESIGN.md",
+          "README.md"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/overview.md",
+          "/openwiki/concepts/devices.md",
+          "/openwiki/workflows/scanning.md"
         ],
         "instructions": [],
         "status": "pending"

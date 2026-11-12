@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-11-12T21:01:42.285Z",
-  "completedAt": "2026-11-12T21:01:53.308Z",
-  "sourceCommit": "0559e7204007f039d871f5011e2a9fc68b98b3a5",
+  "startedAt": "2026-11-12T21:45:27.108Z",
+  "completedAt": "2026-11-12T21:48:27.348Z",
+  "sourceCommit": "79067276c3764a413547d6ae79981061b87a74a1",
   "action": "partial",
   "mode": "update",
   "exitCode": 1,
   "signal": null,
   "error": "",
   "stdout": "",
-  "stderr": "Could not restore /openwiki/testing/overview.md: Error deleting '/openwiki/testing/overview.md': ENOENT: no such file or directory, lstat '/Users/gregoryiteen/github/tr-plugin-security/openwiki/testing'\n\nError Diagnostics\nopenRouterDebug: {\n  \"request\": {\n    \"bodyBytes\": 16861,\n    \"messageChars\": 8693,\n    \"messageCount\": 2,\n    \"method\": \"POST\",\n    \"model\": \"deepseek/deepseek-chat\",\n    \"stream\": false,\n    \"toolCount\": 8,\n    \"toolNames\": [\n      \"inspect_claims\",\n      \"submit_page\",\n      \"ls\",\n      \"read_file\",\n      \"write_file\",\n      \"edit_file\",\n      \"glob\",\n      \"grep\"\n    ],\n    \"url\": \"https://openrouter.ai/api/v1/chat/completions\"\n  },\n  \"response\": {\n    \"bodyPreview\": \"{\\\"error\\\":{\\\"message\\\":\\\"Provider returned error\\\",\\\"code\\\":429,\\\"metadata\\\":{\\\"raw\\\":\\\"deepseek/deepseek-chat is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\\\",\\\"provider_name\\\":\\\"StreamLake\\\",\\\"is_byok\\\":false,\\\"limit_source\\\":\\\"upstream_provider_shared_pool\\\",\\\"remedy_hint\\\":\\\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\\\",\\\"previous_errors\\\":[{\\\"code\\\":429,\\\"message\\\":\\\"Provider returned error\\\",\\\"provider_name\\\":\\\"DeepInfra\\\",\\\"raw\\\":\\\"deepseek/deepseek-chat is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\\\"}]}},\\\"user_id\\\":\\\"[REDACTED]\\\"}\",\n    \"headers\": {\n      \"cf-ray\": \"a5987965fa9c1f48-DEN\",\n      \"content-type\": \"application/json\"\n    },\n    \"status\": 429,\n    \"statusText\": \"Too Many Requests\"\n  }\n}\n"
+  "stderr": "Could not restore /openwiki/concepts/devices.md: Error deleting '/openwiki/concepts/devices.md': ENOENT: no such file or directory, lstat '/Users/gregoryiteen/github/tr-plugin-security/openwiki/concepts'\n"
 }
