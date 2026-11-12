@@ -73,3 +73,9 @@ The component transitions through explicit states:
 Use the generic installed-plugin registry to enumerate targets, Auth to resolve scoped signing material and the mesh to run authorized collectors. Separate read-only assessment from confirmed hardening. Extract composable server middleware with explicit dependency and credential injection only if it is verified as a standalone artifact. Feed the card typed coverage and enforcement results from the same paths.
 
 The Security Home supersedes the card and its generated panel. Its native element requests only `status --json` on mount through the dashboard command bridge. It projects named platform, declared mode and count fields. Explicit operator controls call the existing CLI handlers and show safe summaries. Treat failing CLI exits with structured reports as evidence of risk or incomplete coverage. Reserve generic error states for requests without usable evidence. Browser-private commands are excluded by manifest metadata. The read-only Network entry rejects the Machine permission-apply flag before collection.
+
+## Focused operator blocks — 2026-11-08
+
+Bind explicit type-button controls to the host command bridge. Validate the group and run the same handler for the primary textbox's Enter key.
+
+Store focused SSSS blocks in `ui/chunks` and reuse the owner commands, selected-brain access policy and existing design. Bind only verified output pointers. Keep privileged and sensitive controls behind existing safeguards.

@@ -43,3 +43,9 @@ This plan specifies the implementation steps required to tokenize `<tr-security-
 
 4. SE-H01. Inventory the twenty CLI operations and patch the Network effect boundary. Replace the retired card and generated panel with a hand-authored native Home. Confirm passive load calls only status and malformed or private fields stay out of the browser projection.
 5. SE-H02. Write root design tokens and independent SSSS blocks for evidence, host and network, mesh, devices, source, SSH repair, website headers, and private tools. Check manifest, actual CLI field shape, SSSS validator and package dry run on the Mini. Leave fleet probes and privileged commands outside passive and test paths.
+
+## Focused operator blocks — 2026-11-08
+
+Exercise the actual controls in the existing owner UI test and verify the local read through the installed dashboard.
+
+Author distinct blocks for machine posture, network and SSH, plugin findings, encryption and evidence. Validate them through the installed owner and run the package's existing tests. Exercise safe installed workflows and record separate evidence for any unavailable provider path.

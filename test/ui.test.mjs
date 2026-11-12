@@ -77,13 +77,16 @@ test('Home automatically reads metadata, keeps assessments deliberate, and rende
     assert.ok(!root.textContent.includes('/private/file'));
     assert.ok(repair.disabled);
 
-    const submit = id => root.querySelector(id).dispatchEvent(new dom.window.Event('submit', { cancelable: true }));
+    const website = root.querySelector('#web-form button');
+    assert.equal(website.type, 'button');
+    website.click();
+    assert.equal(calls.length, 3);
     root.querySelector('#website').value = 'http://invalid.example';
-    submit('#web-form');
+    website.click();
     assert.match(root.querySelector('#report-state').textContent, /authorized HTTPS/);
     assert.equal(calls.length, 3);
     root.querySelector('#website').value = 'https://authorized.example';
-    submit('#web-form');
+    website.click();
     await settle();
     assert.deepEqual(calls[3], ['probe', ['--url', 'https://authorized.example/', '--json']]);
     assert.equal(root.querySelector('#report-state').textContent, 'Review required');
@@ -91,7 +94,8 @@ test('Home automatically reads metadata, keeps assessments deliberate, and rende
     assert.ok(!root.textContent.includes('private-endpoint'));
 
     root.querySelector('#device-label').value = 'Test phone';
-    submit('#device-form');
+    const enter = new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    assert.equal(root.querySelector('#device-label').dispatchEvent(enter), false);
     await settle();
     assert.equal(root.querySelector('#device-review').hidden, false);
     assert.equal(root.querySelector('#report-state').textContent, 'Incomplete');

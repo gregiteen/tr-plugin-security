@@ -76,3 +76,13 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 
 - 2026-11-08T09:29Z, Codex, SE-H01 and SE-H02. Audited the Security manifest, owner CLI, renderer and published browser and design contracts. Confirmed `status --json` and `platforms --json` on the Mini. Recorded the read-effect mismatch and raw report exposure before authoring.
 - 2026-11-08T09:41Z, Codex, SE-H01 and SE-H02. Authored Security 0.3.7 Home, root design and eight SSSS blocks. The owner suite passed 32 tests on the Mini. The first authoring record used the released CLI and could not resolve the chunk command. With the candidate CLI explicitly selected, all 14 authoring checks passed. A disposable candidate install read the real local platform and eight assessment profiles, and coverage returned all 20 operations with 45 non-sensitive data pointers. The package dry run included DESIGN.md, Home and the eight blocks. Privileged assessment and repair results used owner fixtures. Existing fleet and deployed consumer verification remain open.
+
+## Focused operator blocks — 2026-11-08
+
+- [x] Author and validate focused operator blocks and verify installed safe workflows.
+
+| Timestamp (UTC) | Agent | Action | Outcome |
+| --- | --- | --- | --- |
+| 2026-11-08T23:05Z | Codex | Audited authenticated dashboard read and installed chunk catalog | 8 blocks, no missing operations or catalog diagnostics. The local read returned exit 0. |
+| 2026-11-08T23:09Z | Codex | Audited assessment event delivery | The sandbox blocks the submit event and the prior test dispatched that event directly. |
+| 2026-11-08T23:16Z | Codex | Validated 10 blocks, verified package contents and exercised the installed dashboard runner | Installed capability status returned exit 0. A disposable guided review returned incomplete with zero of nine observations. Owner suite passed 32 of 32 and verified click, Enter and required-field behavior. Every declared operation remains covered with zero catalog diagnostics. |
