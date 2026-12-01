@@ -75,3 +75,7 @@ The current security card face functions effectively but generates validator war
 Make the five assessment actions work by click and Enter inside the existing sandbox, preserving input validation and the permission repair confirmation.
 
 Cover routine operator workflows with owner-authored blocks, including machine posture, network and SSH, plugin findings, encryption and evidence. Each block must identify actual operations or output fields and explain the operator's next step.
+
+## Local quick-start evidence — 2026-11-21
+
+The owner README gives operators an ordered first check and next workflow, the expected result, prerequisites, and separately marked live effects. Acceptance for this local update uses the scoped fixture or CLI output in [Local quick-start evidence](evidence/local-quick-start.md).

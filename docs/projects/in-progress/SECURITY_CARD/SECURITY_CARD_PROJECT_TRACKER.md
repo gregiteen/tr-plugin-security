@@ -86,3 +86,13 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 | 2026-11-08T23:05Z | Codex | Audited authenticated dashboard read and installed chunk catalog | 8 blocks, no missing operations or catalog diagnostics. The local read returned exit 0. |
 | 2026-11-08T23:09Z | Codex | Audited assessment event delivery | The sandbox blocks the submit event and the prior test dispatched that event directly. |
 | 2026-11-08T23:16Z | Codex | Validated 10 blocks, verified package contents and exercised the installed dashboard runner | Installed capability status returned exit 0. A disposable guided review returned incomplete with zero of nine observations. Owner suite passed 32 of 32 and verified click, Enter and required-field behavior. Every declared operation remains covered with zero catalog diagnostics. |
+
+## ✅ Phase 6: Local quick-start verification
+
+- [x] Link the [owner quick start](../../../../README.md#quick-start) and record the captured local scenario in [Local quick-start evidence](evidence/local-quick-start.md).
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-21T07:54:46Z | Codex | Verified and linked the local quick start | Exit 0, 6 passed. The fixtures checked unverified manual coverage, bounded Android and Windows reports, and rejection of invented proof. Device and platform behavior used fixtures. No connected device, production host posture, website, remote fleet, Auth store, or permission repair was checked. | [Local quick-start evidence](evidence/local-quick-start.md) |

@@ -49,3 +49,9 @@ This plan specifies the implementation steps required to tokenize `<tr-security-
 Exercise the actual controls in the existing owner UI test and verify the local read through the installed dashboard.
 
 Author distinct blocks for machine posture, network and SSH, plugin findings, encryption and evidence. Validate them through the installed owner and run the package's existing tests. Exercise safe installed workflows and record separate evidence for any unavailable provider path.
+
+## Local quick-start evidence — 2026-11-21
+
+1. Compare installed discovery with the owner command source.
+2. Document a safe first check and an actionable second workflow.
+3. Record the observed output and scope in [Local quick-start evidence](evidence/local-quick-start.md) and verify the relative links.

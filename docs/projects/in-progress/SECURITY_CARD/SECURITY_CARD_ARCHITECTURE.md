@@ -79,3 +79,7 @@ The Security Home supersedes the card and its generated panel. Its native elemen
 Bind explicit type-button controls to the host command bridge. Validate the group and run the same handler for the primary textbox's Enter key.
 
 Store focused SSSS blocks in `ui/chunks` and reuse the owner commands, selected-brain access policy and existing design. Bind only verified output pointers. Keep privileged and sensitive controls behind existing safeguards.
+
+## Local quick-start evidence — 2026-11-21
+
+The README describes the existing owner CLI at [the command entry](../../../../cli.mjs#L887). Evidence is kept separately so the same verified capture and its boundary can be shared by all five project documents. See [Local quick-start evidence](evidence/local-quick-start.md).

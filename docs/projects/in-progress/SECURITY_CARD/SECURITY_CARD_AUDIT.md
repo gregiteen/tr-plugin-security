@@ -124,3 +124,11 @@ Reviewed [Helmet's header middleware](https://helmet.js.org/) and [OWASP CSRF pr
 Security's assessment forms listen for submit inside an iframe with the sandboxed forms flag. The HTML submission algorithm returns before firing that event. The existing owner test dispatches submit manually and misses the user interaction. [HTML form submission algorithm](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-algorithm)
 
 The installed catalog has 8 validated page blocks and covers every declared operation. The authenticated Global Brain dashboard runner completed the `status --json` local read with exit 0. More focused entries are needed for machine posture, network and SSH, plugin findings, encryption and evidence. Live provider, privileged and remote operations remain separate acceptance checks.
+
+## Local quick-start evidence — 2026-11-21
+
+Current working tree based on `287e0e1`. The owner source was inspected in place, including pre-existing local changes. Exit 0, 6 passed. The fixtures checked unverified manual coverage, bounded Android and Windows reports, and rejection of invented proof.
+
+Device and platform behavior used fixtures. No connected device, production host posture, website, remote fleet, Auth store, or permission repair was checked.
+
+[Local quick-start evidence](evidence/local-quick-start.md) contains the command, screenshot, and scope.
