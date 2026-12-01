@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b15cb29cd27ab72eed422a54253e95edeb07a9547c8ffa9b4c319c05fd78327e",
+  "pageVersion": "sha256:9dae33a1ca15efc95176605a63788f31064a87bb77b9dc92afd94b7024d2464d",
   "claims": [
     {
       "id": "claim_d37843c74a4f48d8b25d838d07b087f0",
-      "statement": "The Quickstart page provides a guide for onboarding and navigating the OpenWiki hierarchy.",
+      "statement": "The Quickstart page provides a step-by-step guide for onboarding and navigating the OpenWiki hierarchy.",
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:34ef1d5cb8358f3030b7522e0d582039a3cfabbefceb02e2d29ba12ca5332b03"
+          "version": "repo-file-v1:sha256:c6aec1cbcece15cb1f39bae75408d4fe48f390d459089ea920e9b7fbe057c7b5"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-10T02:49:52.522Z"
+    "at": "2026-11-12T23:30:56.895Z"
   }
 }

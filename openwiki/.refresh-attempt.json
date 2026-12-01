@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-11-12T21:45:27.108Z",
-  "completedAt": "2026-11-12T21:48:27.348Z",
-  "sourceCommit": "79067276c3764a413547d6ae79981061b87a74a1",
-  "action": "partial",
+  "startedAt": "2026-11-18T11:21:21.993Z",
+  "completedAt": "2026-11-18T11:21:36.470Z",
+  "sourceCommit": "287e0e1e8a208ad7ef8eadc6fc58748d5f1146ad",
+  "action": "refreshed",
   "mode": "update",
-  "exitCode": 1,
+  "exitCode": 0,
   "signal": null,
   "error": "",
-  "stdout": "",
-  "stderr": "Could not restore /openwiki/concepts/devices.md: Error deleting '/openwiki/concepts/devices.md': ENOENT: no such file or directory, lstat '/Users/gregoryiteen/github/tr-plugin-security/openwiki/concepts'\n"
+  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nResuming repository wiki planning\nFinalizing repository wiki\n",
+  "stderr": ""
 }

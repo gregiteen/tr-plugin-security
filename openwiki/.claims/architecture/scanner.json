@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d03e914e086a1a45b612b22c9b45a4858785535c0744ae6f3c3e57f0041e0dfd",
+  "claims": [
+    {
+      "id": "claim_2fabb0566f17475684eb1bcbf4d5dd35",
+      "statement": "The scanner component inspects source code for vulnerabilities and embedded credentials without exposing matched content in its findings.",
+      "evidence": [
+        {
+          "resource": "repo://src/scanner.mjs#L1-L55",
+          "version": "repo-lines-v1:sha256:018d83d9ba4390a3893f4cbd901b8b5c3afcae61eb38852efa718dd275446404:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTM3ZWQ4MDNmYzIzNTkxODI4Mjk5NWY2MzI2Y2VmMmY2NjUwZGI3NDJhNzdhZDgzOTkzZmE1MDlhNzAxYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3431a29536b7479c8a93c30d0fefa759",
+      "statement": "The scanner skips common non-source directories (e.g., node_modules, .git) and enforces size and count limits to manage resource usage.",
+      "evidence": [
+        {
+          "resource": "repo://src/scanner.mjs#L1-L55",
+          "version": "repo-lines-v1:sha256:018d83d9ba4390a3893f4cbd901b8b5c3afcae61eb38852efa718dd275446404:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTM3ZWQ4MDNmYzIzNTkxODI4Mjk5NWY2MzI2Y2VmMmY2NjUwZGI3NDJhNzdhZDgzOTkzZmE1MDlhNzAxYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e815737c87d54e3899e0d3404e720fe4",
+      "statement": "Findings include file paths, line numbers, rule identifiers, and severity levels, but omit matched content to avoid leaking sensitive data.",
+      "evidence": [
+        {
+          "resource": "repo://src/scanner.mjs#L1-L55",
+          "version": "repo-lines-v1:sha256:018d83d9ba4390a3893f4cbd901b8b5c3afcae61eb38852efa718dd275446404:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTM3ZWQ4MDNmYzIzNTkxODI4Mjk5NWY2MzI2Y2VmMmY2NjUwZGI3NDJhNzdhZDgzOTkzZmE1MDlhNzAxYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_37ca483810ea41af948892e2f26c1a8c",
+      "statement": "The scanner is tested for rule accuracy, resource limit enforcement, and symbolic link handling in security test suites.",
+      "evidence": [
+        {
+          "resource": "repo://test/security.test.mjs#L1-L100",
+          "version": "repo-lines-v1:sha256:62785a2f80487c380c4500a6fa335bea5338543fe27adb3b5d9366367cc78a4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2M2RlNTA1ZjM2ZTczZjQyOGRlNGUzM2JiM2U5NmM4MmQ3YTI5NzEzMDkwMTVhNDc2MWEwNTVjOTM3N2I5NmMwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyYWI3YmEyNDMyZDVhZDU3ZTg3MDE1NTYyNTU2MGM2ODI1NTcyZWU1NWEzZTAwZGE3NmNhOWFlNGVkMTVkOWJmIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-12T20:59:19.487Z"
+  }
+}

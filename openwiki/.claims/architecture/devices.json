@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5e6caa8ee52d1ec2ad7a8e2f5809b6722b7d06eb4ea2062bb7584403691bfd4f",
+  "claims": [
+    {
+      "id": "claim_fd3a9500803c492c9d08080608f6579f",
+      "statement": "The `normalizePlatform` function standardizes platform identifiers by mapping aliases (e.g., 'iphone' to 'ios') and validates them against known platforms, throwing an error for unrecognized values.",
+      "evidence": [
+        {
+          "resource": "repo://src/devices.mjs#L62-L65",
+          "version": "repo-lines-v1:sha256:4fe72095ece32c47fb39d1d5d6aa71d209ec213f4589f97a984972eb0b23d007:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhlM2RkNjA4YWNiOGE1YTQ0ZWNmOGIwYjE1NDA4NWEwMmE5MTI4MzdiYjBmNWViNjMwYWJiYzA4MTg4ODE4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWJjYmY5Y2E3MmU2YTFlZjlmZGJiYmIyODY4YzQ1Y2QwYmMxMjc1MjI2ZDJkOGNmYmQ2ZTliM2E5MDlkM2RmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkwY2MzZDhlZWQ2ODhiZmZkMmE3ZDJlYjBmYzgwMWZhYmVlNWIwNGNmMTQ0ZjBkMDdlYjI4MTBhMGJmZDNjYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_247568202fa046658790a0668aef12a5",
+      "statement": "The `deviceProfile` function returns a structured security profile for a given platform, including checks and limitations, and ensures the profile is a deep copy to prevent unintended mutations.",
+      "evidence": [
+        {
+          "resource": "repo://src/devices.mjs#L66-L69",
+          "version": "repo-lines-v1:sha256:ed2ba3e49d1033fdf2ad27f1840aafc7d09ab0d025bb72ab3b4af6f4025aaa0a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmJiZTAzYWJmZTI4MWRjOGFmOWNjNjQzM2NkMTI1OTRkMmI5MzY2MzBiNmQ1NTA1MzdkNDY5YzI4MGZiN2U2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UzZDIyMWNmN2JkMjU1YWY4YTkwYjRhZjMzYWNiZjIxMmUwMmJkMGNjYjRkZDc1ZTUwZDYxZTI5OTZiZjdjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDBjNTQ0NDg0ZDRkYmNhMGEzZDdlMjc2N2QyYTEzZmE1Mjc0YzM1MjU0Yzc2NGJmNTcwZGQ1YjJkMTQ4NTAwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDE4MDdhMGU2NjVjYTc3NDRmNWZkYzdjYzI0NThhMjVjMGJkNWNiMzcxN2RjZTI5Mzc5YjRjZGM2ZTI0MTk0MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_01e06fc27a624332b3eb18daba182ea8",
+      "statement": "The `platformInventory` function lists all supported platforms with their respective automatic and guided assessment capabilities, highlighting the limitations of each.",
+      "evidence": [
+        {
+          "resource": "repo://src/devices.mjs#L70-L81",
+          "version": "repo-lines-v1:sha256:9ddb881633a0b966541b12f183685e559945948dddb45966681aed5b4a225228:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5MGU3Y2ZjZjlkNThjMzNmMmNlMjdkYjVmNTA5MDIxMGRjZjU2NWJiMzc5OTM4YTJjYjg5MmMzMjQxOGNkOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NmU1NjIyZWE0NzU5MjQyNzZkODRkZWFhMzZhNDJhODY5MzlmMzNkMmMyYTVjNTc3YzYyNzlmMzRjYzI0Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmNWI0YWM4YTRjNzBhMDQ2ZTI3N2Y0NmNkNDEwOGFiNGVlM2I4MDA3Y2U2M2VlMTNiYThmZGVkMTAzNjViNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNWUzNGQ0OTNmMWVhZjVjMGZmN2IxODNkNDExOTYwN2JiMzQ4ZTY4ZTJjZGNlNTk1ZDNhM2ZhYzk0ZmVkODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca4e74fa3f3249fc95616408a9ad4c60",
+      "statement": "The `assessDevice` function validates input fields, checks observations against the platform's profile, and assesses the device's security status based on the observations. It enforces strict validation of observations and their timestamps.",
+      "evidence": [
+        {
+          "resource": "repo://src/devices.mjs#L82-L94",
+          "version": "repo-lines-v1:sha256:61f2017ade0423dc1933b42a7622b5890659fc2d1f0f4432bf1ebb4d35e9f4c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWUyMzgwYjdjN2RjN2Q1N2Q4NGI1OWVlYWVmZDE5MDNlYzU5MDBlYjVkOWQwYmIxZDNkODMwNTQwNjYwZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3ZDRhYmEyZGU3NGJhNjY4YWM2ZTQyZGU1NmZmYmY3Zjc4NTQ3MDI4NzcwMDVlNTEwYTlkZmM3NmYzMTdjZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3cbd876e30b34f74a883674dbfcfc992",
+      "statement": "Tests verify that guided platforms start unverified, full manual answers do not pass automatic coverage, and invalid inputs are rejected.",
+      "evidence": [
+        {
+          "resource": "repo://test/devices.test.mjs#L5-L18",
+          "version": "repo-lines-v1:sha256:2afdc7ec4a410aafe225abbe095a3b98fade1a7e2ad1a91489bff26a79e79fc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNGQ5NGMyYmU4OGQ5NGEwZGQ2MDM0ZDEzZjJmNTlkZjc3ZTU3YTA5MjRhYjlmZjY2NGEwZDYxOGE5YWUwODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYWRjODE4MjdlZTgzOTAwZjU5YTgyYTYxMmQyZjE1ODIzNWY1N2EzZTU5NjA0MjM4OGJhYjk4MjhmOGU3NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YmRhNWQyNGI2ZTA0ZThhOWM2NDQ1YTNmMzIwZjU1OWMwMTZhMjBlZGIzOTgxZTYxMTllYTZiNTcwOGMzMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOTlkZDAyZWNhODA5YWE3ZDk5NjMxMzIwY2ZmOGVmZDlmZjNlNDBiYjNiMDJjYjY0ZTJmNjk5MGQxNzJkOTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb45d30f7d6445dfa60230ac76d693e0",
+      "statement": "Tests ensure automatic evidence is not forged, arbitrary notes are rejected, and native checks for Windows and Android are validated.",
+      "evidence": [
+        {
+          "resource": "repo://test/devices.test.mjs#L19-L44",
+          "version": "repo-lines-v1:sha256:b86377fe165c0392bd525cb7423e93ac2e9bccc5843ce194ddcd05508a32a6aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhZDY5OGMxN2QyNDA4Y2ZiMTkyN2M3MWNiYmZiNWQ5NTE2MzdhNzE1M2E4YWQwNTdkZTI2NzgxOTExYmZiMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ZTRhMzFmYTcyYTVhOGZiMGIzYmU2NDk2OGY1NTg1ZmFlNjM1ZGEzMjYyY2U5NmI1MGQzYjNmNTZjOGYxODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMGI3NjllYzM2ODE5MDljNzlkZTlhMjBhNGQ5NjNmOWRjZDk3NmVmZTM5MDI4MTgxMzkyYjdiZTJmZWY4NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkNDhhY2ZhMTQzYTE0MmVjMzY5ZTg2NzUwOTgyMmQyN2ZmYjM1M2ZhZWU3YTNjNThjYzBkYjQ5MjhmNThmYmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_90417fe72d50444290ba4141d4a243ae",
+      "statement": "Tests validate that mobile mesh peers receive device review routes and CLI guides reject fake proofs without exposing secrets.",
+      "evidence": [
+        {
+          "resource": "repo://test/devices.test.mjs#L45-L71",
+          "version": "repo-lines-v1:sha256:dad392e7c3d59c90cf6735254538f9fa52d19a7adca4035d369aa86a63fe6cc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZTY2ZThjMzAzODIzODFjYTI1OGFjMzEzNDFlY2JmYTZhODViYjg3YTU5MzVhOTg0MzA5YzZmM2Y3MmQ5MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ODZiMjVhZTQwN2RmZTYyZDVkNmMzNWFkNzg4MjdlMmEyZTMzMDNkYzNlNjIwNWRmMzExNzg4YTY5YWQyOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-12T20:59:19.487Z"
+  }
+}
