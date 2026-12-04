@@ -5,7 +5,7 @@
 > **Author**: Codex
 > **Date**: 2026-11-21
 > **Audit Status**: Complete
-> **Audited commit**: `287e0e1e8a208ad7ef8eadc6fc58748d5f1146ad` (Security owner)
+> **Audited commit**: 287e0e1e8a208ad7ef8eadc6fc58748d5f1146ad (Security owner)
 
 ---
 
@@ -108,14 +108,14 @@ Credential-remediation copy should distinguish "warnings unavailable", "warnings
 
 ## 12. Findings register
 
-| ID | Severity | Finding | Impact | Recommendation and disposition |
-| --- | --- | --- | --- | --- |
-| S-001 | P1-high | Selective, existing warning access unavailable for this session. | No verified remediation list or count. | Keep collection manual and scoped. Capture verified origin/class only if the native surface supports it. |
-| S-002 | P1-high | Auth inventory opens runtime credentials and exposes value-derived previews. | Using it for warnings could disclose fragments and fingerprints while yielding the wrong inventory. | Exclude Auth metadata routes from this workflow. Review any future allowlisted projection independently. |
-| S-003 | P1-high | No verified native browser credential broker and no exact targeted action boundary. | Capture, chat, tools and provider automation are unsuitable for input or rotation. | Future isolated synthetic broker proof only after approval. Keep native custody. |
-| S-004 | P1-high | Peer delivery, export, and explicit envelope decryption have authorized endpoints that see values. | Substituting encryption for custody or action admission could widen access. | Exclude all value-bearing transport and offline cache fallback. |
-| S-005 | P1-high | Generated extension package includes wildcard Brain scope. | Existing extension identity is too broad for password or warning authority. | Keep that identity separate. Any scope change is an owner-controlled future review. |
-| S-006 | P2-medium | Chrome helpers and mock tests leave installed and physical-user path unverified. | Local test result can be misread as pilot readiness. | Require new synthetic acceptance and owner-only recovery proof after review. |
+| Audit ID | Project reference | Severity | Finding | Impact | Recommendation and disposition |
+| --- | --- | --- | --- | --- | --- |
+| A-001 | S-001 | P1-high | Selective, existing warning access unavailable for this session. | No verified remediation list or count. | Keep collection manual and scoped. Capture verified origin/class only if the native surface supports it. |
+| A-002 | S-002 | P1-high | Auth inventory opens runtime credentials and exposes value-derived previews. | Using it for warnings could disclose fragments and fingerprints while yielding the wrong inventory. | Exclude Auth metadata routes from this workflow. Review any future allowlisted projection independently. |
+| A-003 | S-003 | P1-high | No verified native browser credential broker and no exact targeted action boundary. | Capture, chat, tools and provider automation are unsuitable for input or rotation. | Future isolated synthetic broker proof only after approval. Keep native custody. |
+| A-004 | S-004 | P1-high | Peer delivery, export, and explicit envelope decryption have authorized endpoints that see values. | Substituting encryption for custody or action admission could widen access. | Exclude all value-bearing transport and offline cache fallback. |
+| A-005 | S-005 | P1-high | Generated extension package includes wildcard Brain scope. | Existing extension identity is too broad for password or warning authority. | Keep that identity separate. Any scope change is an owner-controlled future review. |
+| A-006 | S-006 | P2-medium | Chrome helpers and mock tests leave installed and physical-user path unverified. | Local test result can be misread as pilot readiness. | Require new synthetic acceptance and owner-only recovery proof after review. |
 
 ## 13. Impact on the requested change
 
@@ -138,4 +138,4 @@ The project can deliver a verified source audit and an owner-review specificatio
 
 ## Action recording handoff
 
-Record project actions in the tracker after the audit, PRD, architecture and development plan are written in order. Preserve the audit and the separate warning-list result as different work streams.
+Record actions for this workstream in the project tracker. The scoped source audit is complete. Native warnings remain unavailable and the count is unknown until the owner opens an existing view limited to approved origins and warning classes, without an agent unlock or a new check.
