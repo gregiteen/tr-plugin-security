@@ -4,8 +4,8 @@ okf_version: "0.2"
 
 # Files
 
-- [Quickstart Guide](quickstart.md) - A comprehensive step-by-step guide to onboarding and navigating the OpenWiki hierarchy and features.
+- [Quickstart Guide](quickstart.md) - Entry point to the Security plugin wiki, with first commands and links to every page.
 
 # Directories
 
-- [architecture](architecture/)
+- [architecture](architecture/) - Module architecture, CLI reference, audits, scanner and website defense.

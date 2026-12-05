@@ -1,55 +1,46 @@
 ---
-type: component
+type: architecture
 title: Devices Architecture
-description: Handles device security profiles, assessments, and platform inventory for guided and automatic security checks.
+description: How src/devices.mjs defines guided device-review profiles, the platform inventory and the user-attested assessment that never counts as automatic verification.
 tags: [security, devices, assessment]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-12T20:59:19.487Z
 sources:
-  - id: openwiki-source-f93961589de2c95f9703fca7
+  - id: devices-source
     resource: repo://src/devices.mjs
-  - id: openwiki-source-11e7fc412ffdb7d963731ec5
+  - id: devices-tests
     resource: repo://test/devices.test.mjs
-generated: { by: "openwiki/0.7.3", at: "2026-11-12T20:59:19.487Z" }
 ---
 
-## Overview
-The Devices component is responsible for managing device security profiles, performing assessments, and maintaining a platform inventory. It supports both guided and automatic security checks, ensuring devices adhere to security baselines without compromising sensitive information.
+# Devices Architecture
 
-## Key Functions
+[`src/devices.mjs`](../../src/devices.mjs) holds the guided checklists for devices that have no native collector. Its answers are always `user-attested`; they are never presented as measured.
 
-### `normalizePlatform`
-Standardizes platform identifiers by mapping aliases (e.g., `iphone` to `ios`) and validates them against known platforms. Throws an error for unrecognized values.
+## Profiles
 
-**Evidence:**
-- [repo://src/devices.mjs#L62-L65](repo://src/devices.mjs#L62-L65)
+`profiles` (`src/devices.mjs:15-54`) defines `ios`, `ipados`, `android`, `chromeos`, `windows` and a derived `chromeos-flex`. Each has a `name`, `limitations` and `checks` (`id`, `title`, `remediation`, `source` URL).
 
-### `deviceProfile`
-Returns a structured security profile for a given platform, including checks and limitations. Ensures the profile is a deep copy to prevent unintended mutations.
+- iOS and iPadOS share seven Apple checks (`updates`, `screen-lock`, `account-recovery`, `lost-device`, `management`, `app-permissions`, `network`). iPhone adds `sharing-safety` and `targeted-threats`; iPad adds only `targeted-threats`.
+- Android has eight checks, including `boot-integrity`, `debugging` and `permissions`.
+- ChromeOS has seven, including `verified-boot` and `containers`.
+- Windows has seven: `updates`, `antivirus`, `firewall`, `encryption`, `boot-integrity`, `screen-lock`, `network`.
+- ChromeOS Flex reuses ChromeOS, drops `verified-boot` and `containers`, adds a `boot-integrity` (UEFI Secure Boot) check and an extra limitation.
 
-**Evidence:**
-- [repo://src/devices.mjs#L66-L69](repo://src/devices.mjs#L66-L69)
+## Functions
 
-### `platformInventory`
-Lists all supported platforms, their automatic and guided assessment capabilities, and highlights the limitations of each.
+| Function | Behavior | Lines |
+| --- | --- | --- |
+| `normalizePlatform(value)` | Maps aliases `iphone`→`ios`, `ipad`→`ipados`, `chromebook`→`chromeos`, `win32`→`windows`; throws `Unknown device platform` otherwise. | `src/devices.mjs:56-61` |
+| `deviceProfile(value)` | Returns a `structuredClone` of the profile with `schema: 'security-device-profile/v1'`, `evidence: 'user-attested'`, instructions, and outcomes `secure`, `needs-attention`, `unknown`. | `src/devices.mjs:62-65` |
+| `platformInventory()` | Returns `security-platforms/v1` listing `darwin`, `linux`, `windows`, `android` (native or limited collectors) and `chromeos`, `chromeos-flex`, `ios`, `ipados` (guided only, `automatic: null`), plus two limitations. | `src/devices.mjs:66-77` |
+| `assessDevice(input, { now })` | Validates and scores observations. | `src/devices.mjs:78-94` |
 
-**Evidence:**
-- [repo://src/devices.mjs#L70-L81](repo://src/devices.mjs#L70-L81)
+## `assessDevice` rules
 
-### `assessDevice`
-Validates input fields, checks observations against the platform's profile, and assesses the device's security status. Enforces strict validation of observations and their timestamps.
+- Input keys are limited to `platform`, `deviceId`, `observations`.
+- `deviceId` must match `^[\p{L}\p{N} ._()-]{1,80}$`.
+- Every observation key must be a known check id; each observation accepts only `status` and `observedAt` (ISO UTC, `YYYY-MM-DDTHH:MM:SS[.mmm]Z`).
+- An observation is fresh when its age is between -5 s and 24 h. Stale, missing or `unknown` answers become `state: 'unverified'`; `secure` becomes `user-confirmed`; `needs-attention` becomes `fail`.
+- Report status: `at-risk` if any check fails, `incomplete` if any is unverified, else `reviewed`. `verification` is always `user-attested-not-automatically-verified`, and `coverage.automatic` is 0 with `complete: false`.
 
-**Evidence:**
-- [repo://src/devices.mjs#L82-L98](repo://src/devices.mjs#L82-L98)
+## Callers
 
-## Testing
-The component includes comprehensive tests to ensure:
-- Guided platforms start unverified and full manual answers do not pass automatic coverage.
-- Invalid inputs (e.g., forged evidence, arbitrary notes) are rejected.
-- Native checks for Windows and Android are validated.
-- Mobile mesh peers receive device review routes.
-- CLI guides reject fake proofs without exposing secrets.
-
-**Evidence:**
-- [repo://test/devices.test.mjs#L5-L71](repo://test/devices.test.mjs#L5-L71)
+`security platforms` prints the inventory and `security device --platform <p> --device <label> [--stdin|--answers-json JSON]` runs `assessDevice`; input is capped at 8192 bytes and the exit code is 1 unless status is `reviewed` ([CLI reference](cli.md)). The fleet audit routes mobile and ChromeOS mesh peers to `security device` instead of a remote collector ([machines](machines.md)). Tests: [`test/devices.test.mjs`](../../test/devices.test.mjs).

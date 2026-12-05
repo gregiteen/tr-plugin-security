@@ -1,74 +1,67 @@
 ---
-type: component
+type: architecture
 title: Scanner Architecture
-description: Security scanner component that inspects source code for vulnerabilities and embedded credentials.
+description: How src/scanner.mjs statically inspects a source tree for credential and code-evaluation risks and reports coverage gaps as findings instead of aborting.
 tags: [security, scanning, static-analysis]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-12T20:59:19.487Z
 sources:
-  - id: openwiki-source-c789b5ad4cea6a62fca7f4b1
+  - id: scanner-source
     resource: repo://src/scanner.mjs
-  - id: openwiki-source-b4ea4648e3c7cdcccdae0f13
+  - id: scanner-cli
+    resource: repo://cli.mjs
+  - id: scanner-tests
     resource: repo://test/security.test.mjs
-generated: { by: "openwiki/0.7.3", at: "2026-11-12T20:59:19.487Z" }
 ---
 
 # Scanner Architecture
 
-The scanner is a security-focused static analysis tool that inspects source code for vulnerabilities, embedded credentials, and other security risks. It operates as a standalone utility within the system, designed to identify potential issues without exposing sensitive data in its findings.
+[`src/scanner.mjs`](../../src/scanner.mjs) exports one function, `scanSource(targetPath)`. It resolves the target with `fs.realpathSync`, walks it, and returns an array of findings. Findings carry a location and a rule identifier only; the detail text is the fixed string `Review owning source; matched content withheld` (`src/scanner.mjs:50`).
 
-## Responsibilities
+## Traversal
 
-- **Source Code Inspection**: Scans files in a target directory for security vulnerabilities and embedded credentials.
-- **Pattern Matching**: Uses predefined rules to detect risky patterns such as hardcoded secrets, private keys, and dynamic credential sourcing.
-- **Coverage Management**: Limits resource usage by skipping non-source directories and enforcing size constraints on scanned files.
-- **Findings Reporting**: Generates a structured report of security findings without including matched content to avoid leaking sensitive data.
+- Directories named `node_modules`, `.git`, `dist`, `coverage`, `memory-vault`, `memory-derived`, `sessions`, `.cache`, `.venv` or `__pycache__` are skipped (`src/scanner.mjs:10`).
+- Only files matching `.js`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.py`, `.sh`, `.bash`, `.ps1`, `.json`, `.env`, `.yaml`, `.yml`, or a `.env` / `.env.*` file name are read (`src/scanner.mjs:24`).
+- Lines that begin (after whitespace) with `//`, `*` or `/*` are ignored (`src/scanner.mjs:39`).
+- Files under `test/`, `tests/` or `fixtures/` directories, and files named `*.test.*` or `*.spec.*`, are treated as test files. Rules marked "non-test" below do not apply to them (`src/scanner.mjs:36`).
 
-## Key Mechanisms
+## Coverage limits are findings
 
-### File System Traversal
-The scanner recursively traverses the target directory, skipping common non-source directories (e.g., `node_modules`, `.git`) and files exceeding size limits. Symbolic links are reported as findings to ensure coverage transparency.
+Limits no longer abort the scan or silently skip input; each one becomes a `HIGH` finding so an empty result cannot be mistaken for full coverage (`src/scanner.mjs:25-34`).
 
-### Rule Application
-Each file is inspected line-by-line, with rules applied to detect:
-- Hardcoded credentials (e.g., API keys, passwords).
-- Private key material.
-- Dynamic credential sourcing (e.g., `process.env` usage).
-- Code evaluation patterns (e.g., `eval`, `new Function`).
-- Default credential values.
+| Rule | Trigger |
+| --- | --- |
+| `uninspected-symlink` | A symbolic link is met; it is reported, not followed (line 0). |
+| `oversized-file-unscanned` | A matching file is larger than `MAX_BYTES` = 2,097,152 bytes. |
+| `coverage-limit-reached` | The count of matching files exceeds `MAX_FILES` = 20,000; traversal stops and the finding's file is `.`. |
 
-### Findings Structure
-Findings include:
-- File path (relative to the target root).
-- Line number (0 for file-level issues).
-- Rule identifier and severity.
-- A generic detail message (matched content is intentionally omitted).
+## Content rules
 
-## Configuration and Limits
-- **File Size Limit**: Files larger than 2MB are skipped (`MAX_BYTES`).
-- **File Count Limit**: Scanning stops after 20,000 files (`MAX_FILES`).
-- **Skipped Directories**: Common build, cache, and dependency directories are excluded.
+| Rule | Severity | Applies to |
+| --- | --- | --- |
+| `code-evaluation` (`eval(`, `new Function(`) | CRITICAL | all files |
+| `private-key-material` (PEM `PRIVATE KEY` header) | CRITICAL | all files |
+| `embedded-credential` (api key / secret / password / token assigned a quoted literal of 16+ characters) | HIGH | all files |
+| `dynamic-credential-source-review` (`process.env[key]`, `env[name]`, etc.) | HIGH | non-test |
+| `synthetic-provider-or-signing-default` (`fallback_geo`, `fallback_rev`, `fallback_place`, `fallback_route`, `tr-tickets-default-secret`) | HIGH | non-test |
+| `ambient-credential-bypass-review` (`process.env.*API_KEY/SECRET/TOKEN/PASSWORD`) | HIGH | non-test |
+| `python-ambient-credential-review` (`os.getenv` / `os.environ` of such names) | HIGH | non-test |
+| `shell-ambient-credential-review` (`$NAME`, `${NAME}`, `$env:NAME` in `.sh`, `.bash`, `.ps1`) | HIGH | non-test |
+| `core-secret-ownership` (importing Total Recall `secrets-store`, `secrets-gateway` or `crypto` modules) | HIGH | non-test |
+| `credential-default-review` (secret/passphrase/password expression with `||` or `??` and a string default) | HIGH | non-test |
 
-## Integration
-The scanner is invoked programmatically via the `scanSource` function, which accepts a target path and returns an array of findings. It is designed for use in security audits and CI/CD pipelines.
+Finding shape: `{ file, line, rule, severity, detail }`, with `file` relative to the scan root (`src/scanner.mjs:50`).
 
-## Example Usage
+## Callers
+
+- `security scan [path] [--json]` calls it through `scanPath`; the default target is `.`. The exit code is 1 when any CRITICAL or HIGH finding exists ([`cli.mjs`](../../cli.mjs) `scanCommand`). See [CLI reference](cli.md).
+- `security audit` runs it on the working directory and keeps only CRITICAL and HIGH findings.
+- `security plugins` runs it on each installed plugin directory; see [Machine, fleet and plugin audits](machines.md).
+- A thrown error (for example a missing path) reaches the CLI dispatcher, which prints `{"status":"failed",...}` and exits 1 (`cli.mjs` `run`).
+
+## Example
+
 ```javascript
 import { scanSource } from '../src/scanner.mjs';
-
 const findings = scanSource('/path/to/project');
-console.log(findings);
 ```
 
-## Security Considerations
-- **No Sensitive Data Exposure**: Findings report rule matches without including the matched content.
-- **Resource Limits**: Prevents denial-of-service by limiting file size and count.
-- **Symbolic Link Handling**: Reports but does not follow symbolic links to avoid unexpected traversal.
-
-## Testing
-The scanner's behavior is validated in security test suites, ensuring it correctly identifies and reports vulnerabilities while adhering to its safety constraints. Tests cover:
-- Rule accuracy (e.g., detecting hardcoded secrets).
-- Resource limit enforcement.
-- Symbolic link handling.
-- Coverage reporting for skipped files.
+Tests are in [`test/security.test.mjs`](../../test/security.test.mjs).

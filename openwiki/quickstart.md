@@ -1,44 +1,42 @@
 ---
 type: guide
 title: Quickstart Guide
-description: A comprehensive step-by-step guide to onboarding and navigating the OpenWiki hierarchy and features.
-tags: [onboarding, guide, OpenWiki]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-12T23:30:56.895Z
+description: Entry point to the Security plugin wiki, with the first commands to run and links to every architecture page.
+tags: [onboarding, guide, OpenWiki, security]
 sources:
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
+  - id: readme
     resource: repo://README.md
-generated: { by: "openwiki/0.7.3", at: "2026-11-12T23:30:56.895Z" }
+  - id: manifest
+    resource: repo://plugin.json
 ---
 
 # Quickstart Guide
 
-Welcome to OpenWiki! This guide will help you get started with navigating and utilizing the OpenWiki system effectively.
+This wiki documents the `security` plugin (version 0.4.4) for Total Recall: machine, device, source and website assessments. Commands are declared in [`plugin.json`](../plugin.json) and implemented in [`cli.mjs`](../cli.mjs).
 
-## Getting Started
+## First commands
 
-1. **Explore the Wiki Structure**: OpenWiki is organized under the `/openwiki/` directory, where each page is designed to document specific aspects of the system. Key pages include:
-   - `/openwiki/architecture/overview.md`: Provides an architectural overview of the system.
-   - [Devices Architecture](architecture/devices.md) and [Scanner Architecture](architecture/scanner.md): Explain device assessments and static scanning.
+```sh
+total-recall security platforms --json
+total-recall security device --platform iphone --device "Demo iPhone" --json
+total-recall security machine --json
+total-recall security scan <source-directory> --json
+```
 
-2. **Understand the Navigation**:
-   - Use the `ls` tool to explore directories: `ls /openwiki/`.
-   - Read files with `read_file`: For example, `read_file /openwiki/architecture/overview.md`.
+`platforms` lists native and guided coverage. `device` starts a manual review whose answers stay user-attested. The full workflow is in the repository [README](../README.md#quick-start).
 
-3. **Edit and Contribute**:
-   - Use `edit_file` or `write_file` to update or create new pages.
-   - Follow the formatting guidelines and ensure claims are backed by evidence.
+## Pages
 
-## Key Features
+- [Architecture Overview](architecture/overview.md): module map and shared principles.
+- [CLI and plugin manifest reference](architecture/cli.md): every subcommand, effect and exit code.
+- [Devices Architecture](architecture/devices.md): guided device profiles and assessment rules.
+- [Machine, fleet and plugin audits](architecture/machines.md): native collectors, SSH repair, mesh fleet and plugin audit.
+- [Scanner Architecture](architecture/scanner.md): rules, limits and coverage findings.
+- [Website defense suite](architecture/website-defense.md): proof of work, CSRF, rate limiting, header audit and `createSiteShield`.
 
-- **Claims System**: Every material proposition in the wiki is backed by verifiable claims. Ensure your contributions include relevant claims with evidence.
+Directory indexes: [wiki index](index.md), [architecture index](architecture/index.md).
 
-- **Owner workflow**: Follow the [Security quick start](../README.md#quick-start) to choose an assessment platform and review the evidence.
+## Further reading
 
-## Next Steps
-
-- Dive deeper into the system by exploring `/DESIGN.md` and `/README.md` for additional context.
-- Contribute by documenting new features or updating existing pages.
-
-Happy exploring!
+- [`DESIGN.md`](../DESIGN.md) for Home panel design tokens.
+- [`skills/security/SKILL.md`](../skills/security/SKILL.md) for the operational skill.
