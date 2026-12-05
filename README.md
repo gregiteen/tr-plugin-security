@@ -22,7 +22,7 @@ Start a manual review with a fictional device label. Expect a checklist with unv
 
 Local machine and device guidance can be reviewed without a signing key. Permission repair is a separate explicit write. Fleet assessment and website probes contact configured or named targets and require authorized scope.
 
-[Local quick-start evidence](docs/projects/in-progress/SECURITY_CARD/evidence/local-quick-start.md)
+[Local quick-start evidence](docs/projects/archived/SECURITY_CARD/evidence/local-quick-start.md)
 
 Security plugin for Total Recall. Audit machines and mesh fleets, review network exposure, repair local SSH permissions, audit installed plugins and inspect websites.
 
@@ -86,7 +86,7 @@ Mount the middleware after trusted session/proxy resolution and before applicati
 
 `security plugins` reads the installed host registry and assesses source coverage and security declarations. [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), [Node HTTP](https://nodejs.org/api/http.html).
 
-The [Security project tracker](docs/projects/in-progress/SECURITY_CARD/SECURITY_CARD_PROJECT_TRACKER.md) records scanner coverage, runtime enforcement and Home acceptance separately.
+The [Security project tracker](docs/projects/in-progress/TR_PLUGIN_SECURITY_MASTER/TR_PLUGIN_SECURITY_MASTER_PROJECT_TRACKER.md) records registry and fleet coverage, runtime enforcement, Home acceptance and the credential boundary.
 
 ## Using this from an agent
 
