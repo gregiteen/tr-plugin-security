@@ -55,3 +55,7 @@ Author distinct blocks for machine posture, network and SSH, plugin findings, en
 1. Compare installed discovery with the owner command source.
 2. Document a safe first check and an actionable second workflow.
 3. Record the observed output and scope in [Local quick-start evidence](evidence/local-quick-start.md) and verify the relative links.
+
+## macOS volume access diagnosis
+
+Integrate the staged CLI and manifest at the Security owner. Run the repository suite and verify the linked installation on a readable directory, an absent path, and the attached Backup volume.

@@ -132,3 +132,7 @@ Current working tree based on `287e0e1`. The owner source was inspected in place
 Device and platform behavior used fixtures. No connected device, production host posture, website, remote fleet, Auth store, or permission repair was checked.
 
 [Local quick-start evidence](evidence/local-quick-start.md) contains the command, screenshot, and scope.
+
+## macOS volume access diagnosis
+
+The installed Security CLI had no read-only mount access probe. The staged CLI reproduced EPERM on an unlocked APFS Backup volume and read the sibling music volume. Mount visibility and directory access need separate observations.

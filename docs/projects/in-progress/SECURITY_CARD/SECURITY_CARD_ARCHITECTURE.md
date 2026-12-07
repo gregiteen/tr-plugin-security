@@ -83,3 +83,7 @@ Store focused SSSS blocks in `ui/chunks` and reuse the owner commands, selected-
 ## Local quick-start evidence — 2026-11-21
 
 The README describes the existing owner CLI at [the command entry](../../../../cli.mjs#L887). Evidence is kept separately so the same verified capture and its boundary can be shared by all five project documents. See [Local quick-start evidence](evidence/local-quick-start.md).
+
+## macOS volume access diagnosis
+
+Use macOS diskutil property lists for device and APFS metadata and open each requested directory under the CLI process to measure read access. Report mount and access outcomes independently.

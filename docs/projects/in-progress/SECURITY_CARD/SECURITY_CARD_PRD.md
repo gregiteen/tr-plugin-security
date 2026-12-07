@@ -79,3 +79,7 @@ Cover routine operator workflows with owner-authored blocks, including machine p
 ## Local quick-start evidence — 2026-11-21
 
 The owner README gives operators an ordered first check and next workflow, the expected result, prerequisites, and separately marked live effects. Acceptance for this local update uses the scoped fixture or CLI output in [Local quick-start evidence](evidence/local-quick-start.md).
+
+## macOS volume access diagnosis
+
+Provide a read-only macOS volume probe that reports directory access, the operating system error code, and available APFS mount metadata without exposing filenames or changing privacy settings.

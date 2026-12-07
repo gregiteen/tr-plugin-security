@@ -116,6 +116,12 @@
         "effect": "write"
       },
       {
+        "name": "volume-probe",
+        "description": "Probe macOS volume mount metadata and directory access: [absolute path ...] [--json]",
+        "effect": "read",
+        "output": "json"
+      },
+      {
         "name": "network",
         "description": "Inspect local network listeners and host security posture",
         "timeout_ms": 120000,
