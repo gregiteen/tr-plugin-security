@@ -100,3 +100,23 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 | 2026-12-03T07:33:12Z | Codex | Rewrote the shipped skill in place and verified the 0.4.4 package metadata in the Mac mini checkout. | `npm test` exited 0 with 32 passing tests, including the plugin audit fixture. The checkout's `plugins --harden --json` handler returned `failed` and exit 1 with the host root unset. All version fields agree, and test fixture directories were removed. The harness owns the Git handoff. | [Skill](../../../../skills/security/SKILL.md), [audit fixture](../../../../test/security.test.mjs#L52), [manifest](../../../../plugin.json) |
 | 2026-12-05T15:15:31Z | Codex | Reviewed the staged volume probe against the installed Security CLI and owner source. | The existing CLI lacks the command. Integrate the read-only diagnostic and verify it on the linked installation. | `total-recall security --help` and the staged owner patch. |
 | 2026-12-05T15:20:58Z | Codex | Integrated the read-only macOS volume probe in the linked Security owner checkout. | The Mac mini owner suite passed 34 of 34 tests. Through the installed CLI the unlocked APFS Backup volume returned EPERM with exit 1, and the sibling Logic volume was readable. The probe did not change access. | Command manifest, `src/volumes.mjs`, and `test/volume-probe.test.mjs`. |
+
+
+## Consolidated Open Tasks (Merged 2026-12-13)
+
+> Merged from archived sibling folders in `docs/projects/archived/consolidated-2026-12-13/` to enforce one active project per repository without losing open tasks.
+
+### From `SECURITY_CREDENTIAL_BOUNDARY` (11 open)
+- [ ] Obtain approval before product changes.
+- [ ] Revisit a metadata-only native warnings view if the owner can make existing warnings available without an unlock or check performed by an agent.
+- [ ] S-001. Verify native warning provenance, allowlist and unavailable outcomes.
+- [ ] S-002. Verify no warning metadata operation consults Auth list/catalog or secret-derived fields.
+- [ ] S-004. Verify warnings and credential-path status never use environment, transfer or mesh endpoints.
+- [ ] S-003. Prove one-use, exact-browser-action admission and native custody using synthetic entries.
+- [ ] S-005. Separate the authority from the current extension package and broad Brain token.
+- [ ] S-006. Prove denial, disabled/absent behavior, capture isolation, recovery and rollback.
+- [ ] Record new fixture output and the owner experience across CLI and browser boundaries.
+- [ ] Review source, package, runtime and policy evidence independently.
+- [ ] Obtain a separately scoped owner decision before a real test.
+
+| 2026-12-14T04:51:58.779Z | Antigravity | Thoughtfully merged 11 open task(s) from archived sibling project folders into SECURITY_CARD | Verified zero open tasks lost during one-project-per-repo consolidation |
