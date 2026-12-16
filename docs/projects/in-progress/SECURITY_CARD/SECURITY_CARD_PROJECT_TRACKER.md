@@ -120,3 +120,5 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 - [ ] Obtain a separately scoped owner decision before a real test.
 
 | 2026-12-14T04:51:58.779Z | Antigravity | Thoughtfully merged 11 open task(s) from archived sibling project folders into SECURITY_CARD | Verified zero open tasks lost during one-project-per-repo consolidation |
+- 2026-12-16T03:51:18.921Z — ChatGPT: Align owner release identity for Core SSSS 0.16.0 dependency cohort (32 passed, 2 skipped, 0 failed; release pending; no standalone plugin publication or deployment.)
+- 2026-12-16T04:47:58.188Z — ChatGPT: Verify SSSS 0.17.0 owner release candidate (Isolated owner test suite passed; existing skip count retained. Commit and release pending.)
