@@ -1,5 +1,12 @@
 # SECURITY_CARD — Technical Architecture
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-05/08/09. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Security owns boundary inventory and verification with Cloudroom/resource owners; Auth/SSSS permission; alerts advisory.
+
+
 > **Project Prefix**: `SECURITY_CARD`
 > **Kanban State**: 🏗️ In Progress
 > **Author**: Antigravity

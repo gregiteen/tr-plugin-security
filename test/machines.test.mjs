@@ -131,3 +131,19 @@ test('scanner covers Python and shell credential paths without exposing contents
   assert.ok(findings.some(item => item.rule === 'shell-ambient-credential-review'));
   assert.ok(!JSON.stringify(findings).includes('OPENAI_API_KEY'));
 });
+
+test('scanner flags fallback credential defaults without false-positiving error guards or env path names', t => {
+  const root = fixture(t);
+  fs.writeFileSync(
+    path.join(root, 'safe.mjs'),
+    "const brain = env.TR_SECRETS_BRAIN || join(home, '.agent', 'skills', 'total-recall');\n" +
+    "if (!secret.found || !secret.value) throw Error('Credential unavailable');\n"
+  );
+  assert.deepEqual(scanSource(root), []);
+  fs.writeFileSync(
+    path.join(root, 'unsafe.mjs'),
+    "const secret = process.env.FALLBACK_SECRET || 'dev-secret';\n"
+  );
+  const findings = scanSource(root);
+  assert.ok(findings.some(item => item.rule === 'credential-default-review' && item.file === 'unsafe.mjs'));
+});

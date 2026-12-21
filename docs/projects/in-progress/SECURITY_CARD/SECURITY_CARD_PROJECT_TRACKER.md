@@ -91,6 +91,13 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 
 - [x] Link the [owner quick start](../../../../README.md#quick-start) and record the captured local scenario in [Local quick-start evidence](evidence/local-quick-start.md).
 
+
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-05/08/09. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+G1/G2 disposable boundary fixtures, stop latency and path coverage before G4; no production scan/control changes. Preserve existing checkboxes and prior receipts; no implementation or closure claimed. Track G0–G5 under existing owner tasks.
+
 ## Action Log
 
 | Timestamp (UTC) | Agent | Action | Result | Evidence |
@@ -122,3 +129,5 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 | 2026-12-14T04:51:58.779Z | Antigravity | Thoughtfully merged 11 open task(s) from archived sibling project folders into SECURITY_CARD | Verified zero open tasks lost during one-project-per-repo consolidation |
 - 2026-12-16T03:51:18.921Z — ChatGPT: Align owner release identity for Core SSSS 0.16.0 dependency cohort (32 passed, 2 skipped, 0 failed; release pending; no standalone plugin publication or deployment.)
 - 2026-12-16T04:47:58.188Z — ChatGPT: Verify SSSS 0.17.0 owner release candidate (Isolated owner test suite passed; existing skip count retained. Commit and release pending.)
+- 2026-12-17T12:30:50.137Z — ChatGPT: Refine existing five owner documents with research-backed IC-v2 cross-owner interfaces and gates (Documentation readback and scoped diff check; not implementation acceptance)
+- 2026-12-21T19:50:27.515Z — Antigravity: Release security 0.4.9: tighten credential-default-review regex to eliminate false-positive vibebrain-remote update blocks (plugin-check ok=true (0 errors/warnings); test/machines.test.mjs 13/13 pass)
