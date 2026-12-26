@@ -34,3 +34,5 @@ GEMINI.md
 # OpenWiki in-progress refresh marker
 /openwiki/.refresh-started.json
 /openwiki/.run.json
+
+docs/projects
